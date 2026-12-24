@@ -1,14 +1,22 @@
-/* Bộ màu. Thêm bộ mới: chép một khối, đổi tên trong data-pal, rồi thêm nút ở #palette trong index.html */
-:root{--p1:#f0a07c;--p2:#7ab4dc;--p3:#7cc7ae;--p4:#ecc673;--code:#1a2430}
-:root,:root[data-pal=bien]{
-  --bg:light-dark(#fbfcfd,#0d1a22);--soft:light-dark(#eef4f7,#14262f);--card:light-dark(#ffffff,#172c37);--ink:light-dark(#15303f,#e9f2f5);--mut:light-dark(#506977,#a5bcc7);--line:light-dark(#d7e3e9,#28424f);--track:light-dark(#bfd1da,#3d5b69);--hero:light-dark(#123f57,#123c50);--hero2:light-dark(#1b5c6e,#1b5a68);--brand:light-dark(#1b6f8c,#7cc4d8);--brand-d:light-dark(#12536b,#4c94a9);--on-brand:light-dark(#ffffff,#0d1a22);--warm:light-dark(#fdf1e2,#33291d);
-  --sun:#ffbe7d;--sun-d:#d98f49;--deep:#0d1a22
-}
-:root[data-pal=man]{
-  --bg:light-dark(#fffcfc,#1d121b);--soft:light-dark(#f9f0f3,#2a1a27);--card:light-dark(#ffffff,#301f2d);--ink:light-dark(#3a1f33,#f8edf3);--mut:light-dark(#75596c,#c9afc0);--line:light-dark(#ecdde4,#472f41);--track:light-dark(#d9c3cf,#664659);--hero:light-dark(#4a2145,#47213f);--hero2:light-dark(#7d385c,#75385a);--brand:light-dark(#8c3d6b,#eba3c0);--brand-d:light-dark(#692a4f,#b56f8e);--on-brand:light-dark(#ffffff,#1d121b);--warm:light-dark(#fff0e4,#3a2720);
-  --sun:#ffb79a;--sun-d:#dc8463;--deep:#1d121b
-}
-:root[data-pal=laven]{
-  --bg:light-dark(#fcfcff,#141322);--soft:light-dark(#f2f1fa,#1e1d32);--card:light-dark(#ffffff,#24223b);--ink:light-dark(#2b2947,#f0effa);--mut:light-dark(#625f80,#b5b2d1);--line:light-dark(#e1dff0,#35325a);--track:light-dark(#c9c6e2,#504c7c);--hero:light-dark(#3d3a75,#35326a);--hero2:light-dark(#5a56a0,#57539a);--brand:light-dark(#5b57a6,#b3aff0);--brand-d:light-dark(#433f85,#7e79c4);--on-brand:light-dark(#ffffff,#141322);--warm:light-dark(#eaf6f0,#1d3230);
-  --sun:#a8e6cf;--sun-d:#6bb99a;--deep:#141322
+/* Bảng màu: nền xám trắng, một màu chính (xanh dương).
+   Chỉ hai màu mang nghĩa: xanh ngọc = đã xong, hổ phách = đang học. */
+:root{
+  --bg:light-dark(#f8fafc,#0b1220);
+  --soft:light-dark(#f1f5f9,#172135);
+  --card:light-dark(#ffffff,#131c2e);
+  --ink:light-dark(#0f172a,#f1f5f9);
+  --mut:light-dark(#5b6b81,#a3b1c6);
+  --line:light-dark(#e2e8f0,#28354b);
+  --track:light-dark(#cbd5e1,#475569);
+  --num:light-dark(#475569,#cbd5e1);
+  --hero:light-dark(#0f172a,#1e293b);
+  --hero2:light-dark(#1e293b,#24344f);
+  --brand:light-dark(#2563eb,#60a5fa);
+  --brand-d:light-dark(#1d4ed8,#3b82f6);
+  --on-brand:light-dark(#ffffff,#0b1220);
+  --note:light-dark(#eff6ff,#15243f);
+  --done:#10b981;--now:#f59e0b;
+  --p1:#bfdbfe;--p2:#93c5fd;--p3:#60a5fa;--p4:#3b82f6; /* các phase: cùng một tông xanh, đậm dần */
+  --brand-lo:light-dark(#93c5fd,#33619f);--hl:#93c5fd;--code:#0f172a;
+  --shadow:0 1px 2px #0f172a0d,0 4px 14px #0f172a0a;
 }

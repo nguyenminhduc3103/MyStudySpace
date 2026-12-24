@@ -19,7 +19,7 @@ export function dayView(course, d) {
   const near = [course.days[d.n - 2], course.days[d.n]];
   return {
     title: `Ngày ${d.n}`,
-    html: `<div class="dayhead" style="--pc:var(--p${d.phase + 1})"><div class="page narrow">
+    html: `<div class="dayhead"><div class="page narrow">
         <a class="crumb" href="#/">Lộ trình</a><span class="crumb-t">Phase ${d.phase + 1}: ${esc(phase.title)}</span>
         <div class="dh"><b>${d.n}</b><div><h1>${esc(d.title)}</h1><p>${esc(d.goal)}</p></div></div>
       </div></div>

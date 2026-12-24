@@ -133,13 +133,13 @@ W.gae = (el) => {
   const api = interactive(el, {
     title: 'GAE cộng dồn các bất ngờ từ cuối câu ngược lên', h: 250, label: 'TD error và advantage theo token',
     defs: [{ k: 'l', label: 'λ', min: 0, max: 1, step: 0.05, v: 0.95 }, { k: 'g', label: 'γ', min: 0.8, max: 1, step: 0.01, v: 1 }],
-    extra: `<div class="row"><button type="button" class="btn small" data-run>Chạy từ cuối câu</button></div>${legend([['--p3', 'δ, bất ngờ một bước'], ['--sun', 'A, advantage']])}`,
+    extra: `<div class="row"><button type="button" class="btn small" data-run>Chạy từ cuối câu</button></div>${legend([['--brand-lo', 'δ, bất ngờ một bước'], ['--brand', 'A, advantage']])}`,
     note: 'Dữ liệu minh họa: điểm Reward Model là 1 ở token cuối, trừ một ít KL ở mọi token. Value model dự đoán 0,4 rồi tăng dần tới 0,8.',
     draw({ v, svg, W: w, H, facts: put }) {
       const d = r.map((x, t) => x + v.g * (t + 1 < T ? V[t + 1] : 0) - V[t]);
       const A = Array(T); let last = 0;
       for (let t = T - 1; t >= 0; t--) { last = d[t] + v.g * v.l * last; A[t] = last; }
-      bars(svg, w, H, [{ v: d, c: '--p3' }, { v: A, c: '--sun' }], { range: [-0.16, 0.34], on: (j, i) => j === 0 || i >= from, labelAll: w > 520 });
+      bars(svg, w, H, [{ v: d, c: '--brand-lo' }, { v: A, c: '--brand' }], { range: [-0.16, 0.34], on: (j, i) => j === 0 || i >= from, labelAll: w > 520 });
       const t = from; const nx = t + 1 < T ? A[t + 1] : 0;
       put([[`A${'₁₂₃₄₅'[t]} = δ + γλ × A kế tiếp`, `${num(d[t])} + ${num(v.g * v.l)} × ${nx < 0 ? `(${num(nx)})` : num(nx)} = ${num(A[t])}`, 1]]);
     },

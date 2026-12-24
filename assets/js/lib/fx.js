@@ -19,7 +19,7 @@ export function confetti(origin) {
   cv.width = innerWidth; cv.height = innerHeight;
   document.body.append(cv);
   const ctx = cv.getContext('2d');
-  const colors = ['#ecc673', '#7ab4dc', '#f0a07c', '#7cc7ae'];
+  const colors = ['#2563eb', '#93c5fd', '#10b981', '#f59e0b'];
   const r = origin.getBoundingClientRect();
   const x0 = r.left + r.width / 2;
   const y0 = Math.min(innerHeight * 0.7, Math.max(120, r.top + r.height / 2));

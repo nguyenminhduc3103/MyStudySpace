@@ -13,7 +13,7 @@ export async function lessonView(course, lesson) {
   const side = () => day.lessons.map((l) => `<a href="#/lesson/${l.id}" class="${lessonDone(l.id) ? 'done' : ''}" ${l === lesson ? 'aria-current="page"' : ''}><i>${lessonDone(l.id) ? icon('check') : ''}</i>${esc(l.title)}</a>`).join('');
   return {
     title: lesson.title,
-    html: `<div class="lesson" style="--pc:var(--p${day.phase + 1})">
+    html: `<div class="lesson">
       <aside class="side" id="side"><a class="side-h" href="#/day/${day.n}"><small>Ngày ${day.n}</small>${esc(day.title)}</a><nav id="sideNav" aria-label="Các bài trong ngày">${side()}</nav></aside>
       <article class="article">
         <button class="tocbtn" id="tocbtn" aria-expanded="false" aria-controls="side">${icon('list')}Bài ${i + 1}/${day.lessons.length} trong ngày ${day.n}</button>

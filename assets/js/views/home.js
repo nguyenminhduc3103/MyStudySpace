@@ -76,7 +76,7 @@ export function homeView(course) {
         <div class="hero-txt">
           <h1>${esc(course.title)}</h1>
           <p>${esc(course.subtitle)}. Mỗi bài học xong kéo đường loss xuống thêm một đoạn.</p>
-          ${go ? `<a class="btn sun big" href="${go.href}"><span><small>Học tiếp</small>${esc(go.t)}</span>${icon('next')}</a>` : '<p class="fin">Bạn đã học hết lộ trình. Giờ là lúc ôn lại và làm dự án.</p>'}
+          ${go ? `<a class="btn big" href="${go.href}"><span><small>Học tiếp</small>${esc(go.t)}</span>${icon('next')}</a>` : '<p class="fin">Bạn đã học hết lộ trình. Giờ là lúc ôn lại và làm dự án.</p>'}
         </div>
       </div>
       <svg class="curve" role="group" aria-label="Lộ trình 14 ngày dạng đường loss giảm dần"></svg>
@@ -86,7 +86,7 @@ export function homeView(course) {
       <div><b>${st.right}/${st.answered}</b><span>câu quiz trả lời đúng</span></div>
       <div><b>${streak()}</b><span>ngày học liên tiếp</span></div>
     </section>
-    <section class="phases page">${course.phases.map((ph, i) => `<div class="phase" style="--pc:var(--p${i + 1})">
+    <section class="phases page">${course.phases.map((ph, i) => `<div class="phase">
       <div class="dgrid"><header><h2>${esc(ph.title)}</h2><p>Phase ${i + 1}, ngày ${ph.days[0]}–${ph.days.at(-1)}</p></header>
         ${ph.days.map((n) => card(course.days[n - 1])).join('')}</div></div>`).join('')}
     </section>`,
