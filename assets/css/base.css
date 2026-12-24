@@ -86,3 +86,13 @@ html[data-vt=theme]::view-transition-image-pair(root){isolation:auto}
 html[data-vt=theme]::view-transition-old(root),html[data-vt=theme]::view-transition-new(root){mix-blend-mode:normal}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 @media(max-width:440px){.logo span{display:none}}
+.tool .dot{position:absolute;right:7px;bottom:7px;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg);display:none}
+.dot.ok,.dot.busy,.dot.error{display:block!important}.dot.ok{background:var(--done)}.dot.busy{background:var(--brand)}.dot.error{background:var(--bad)}
+.sheet.pad{max-height:84vh;overflow:auto;margin-top:7vh}
+.sheet section{display:grid;gap:14px}.sheet section[hidden]{display:none}
+.steps{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15.5px}.steps li::marker{color:var(--brand);font-weight:600}
+.sheet input[type=password]{flex:1 1 220px;min-height:48px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:400 16px var(--mono);padding:0 14px}
+.sheet input[type=password]:focus{outline:none;border-color:var(--brand)}
+.sheet .hint:empty,.sheet .note:empty{display:none}
+#syncState.error{color:var(--bad)}#syncState.ok{color:var(--ok)}
+.filebk{border-top:1px solid var(--line);padding-top:18px}.filebk h3{font-size:17px}

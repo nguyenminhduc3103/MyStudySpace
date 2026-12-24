@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MyStudySpace</title>
 <meta name="description" content="Sổ tay tự học LLM và AI Engineering: bài ngắn, mô phỏng kéo thả và quiz chấm điểm ngay.">
@@ -14,10 +15,7 @@
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/home.css">
 <link rel="stylesheet" href="assets/css/lesson.css">
-<script>
-// Đặt theme trước khi vẽ để không bị nháy sáng
-try { const t = localStorage.getItem('mss-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
-</script>
+<script src="assets/js/theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Tới nội dung chính</a>
@@ -30,8 +28,9 @@ try { const t = localStorage.getItem('mss-theme'); if (t) document.documentEleme
   <nav class="tools" aria-label="Công cụ">
     <button class="tool search-btn" id="openSearch"><svg class="i"><use href="#i-search"/></svg><span>Tìm bài</span><kbd>Ctrl K</kbd></button>
     <a class="tool" href="#/review" id="reviewLink"><svg class="i"><use href="#i-redo"/></svg><span>Ôn câu sai</span><b class="badge" id="reviewCount" hidden></b></a>
+    <a class="tool" href="#/history"><svg class="i"><use href="#i-clock"/></svg><span>Lịch sử</span></a>
     <button class="tool sq" id="themeBtn" aria-label="Đổi sáng/tối"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg></button>
-    <button class="tool sq" id="openBackup" aria-label="Sao lưu tiến độ"><svg class="i"><use href="#i-save"/></svg></button>
+    <button class="tool sq" id="openBackup" aria-label="Lưu tiến độ"><svg class="i"><use href="#i-save"/></svg><i class="dot" id="syncDot"></i></button>
   </nav>
   <i class="readbar" id="readbar"></i>
 </header>
@@ -44,23 +43,47 @@ try { const t = localStorage.getItem('mss-theme'); if (t) document.documentEleme
 </dialog>
 
 <dialog id="backup" class="sheet pad" aria-labelledby="backupT">
-  <h2 id="backupT">Sao lưu tiến độ</h2>
-  <p>Bài đã học, điểm quiz và câu tự luận của bạn nằm trong trình duyệt này. Muốn sang máy khác thì tải file xuống rồi mở lại ở máy kia.</p>
-  <div class="row">
-    <button class="btn" id="exportBtn">Tải file sao lưu</button>
-    <label class="btn ghost" for="importFile">Mở file sao lưu</label>
-    <input type="file" id="importFile" accept="application/json" class="sr">
-  </div>
-  <p class="note" id="backupMsg" role="status"></p>
+  <h2 id="backupT">Lưu tiến độ</h2>
+  <section id="syncOff">
+    <p>Bài làm đang chỉ nằm trong trình duyệt này. Kết nối GitHub để lưu từng lần làm vào repo riêng tư của bạn và mở được trên máy khác.</p>
+    <ol class="steps">
+      <li><a id="syncMake" target="_blank" rel="noopener">Mở trang tạo mã trên GitHub</a>. Tên, hạn dùng và quyền ghi đã được điền sẵn.</li>
+      <li>Ở <b>Repository access</b>, chọn <b>Only select repositories</b> rồi chọn đúng một repo <b id="syncName"></b>.</li>
+      <li>Kiểm tra quyền <b>Contents</b> là <b>Read and write</b>, bấm <b>Generate token</b> và chép mã.</li>
+      <li>Dán mã vào đây. Đừng gửi mã cho ai, kể cả trong chat.</li>
+    </ol>
+    <form id="syncForm" class="row">
+      <label class="sr" for="syncToken">Mã truy cập GitHub</label>
+      <input type="password" id="syncToken" placeholder="github_pat_…" autocomplete="off" spellcheck="false" required>
+      <button class="btn" id="syncConnect">Kết nối</button>
+    </form>
+    <p id="syncErr" class="hint" role="alert"></p>
+  </section>
+  <section id="syncOn" hidden>
+    <p>Mỗi lần làm bài được tự ghi vào <a id="syncRepo" target="_blank" rel="noopener"></a>.</p>
+    <p id="syncState" role="status"></p>
+    <div class="row"><button class="btn" id="syncNow">Ghi ngay</button><button class="btn ghost" id="syncStop">Ngắt kết nối</button></div>
+    <p class="note">Ngắt kết nối chỉ xóa mã khỏi trình duyệt này. Dữ liệu trên GitHub vẫn còn.</p>
+  </section>
+  <section class="filebk">
+    <h3>Sao lưu bằng file</h3>
+    <div class="row">
+      <button class="btn ghost" id="exportBtn">Tải file xuống</button>
+      <label class="btn ghost" for="importFile">Mở file sao lưu</label>
+      <input type="file" id="importFile" accept="application/json" class="sr">
+    </div>
+    <p class="note" id="backupMsg" role="status"></p>
+  </section>
   <button class="link" id="closeBackup">Đóng</button>
 </dialog>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.3-5.200M5 4v4.500h4.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.400M18.4 5.6 17 7M7 17l-1.4 1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.500A8 8 0 0 1 9.5 4.500a8 8 0 1 0 10 10z"/></symbol>
-  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19.500h14"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M7.5 18.5a4.5 4.5 0 0 1-.6-9 5.5 5.5 0 0 1 10.6 1.2 3.9 3.9 0 0 1-.5 7.8M12 20v-8m0 0-3 3m3-3 3 3"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.500L19 7.5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14m-5.5-5.500L19 12l-5.5 5.5"/></symbol>

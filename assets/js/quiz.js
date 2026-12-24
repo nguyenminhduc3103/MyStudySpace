@@ -1,7 +1,7 @@
 // Quiz từng câu một. Đáp án nằm trong content/<ngày>/<bài>.quiz.json
 import { $, $$, esc, icon, num } from './lib/dom.js';
 import { inline } from './lib/markdown.js';
-import { getAnswer, setAnswer, resetQuiz } from './lib/store.js';
+import { getAnswer, setAnswer, resetQuiz, recordAttempt, currentAttempt } from './lib/store.js';
 import { confetti, countUp } from './lib/fx.js';
 
 const PASS = 0.7;
@@ -22,6 +22,8 @@ function shuffle(n) {
 
 export function mountQuiz(box, { items, review = false, next, onPass }) {
   let cur = 0; let order; let picked = null;
+  let dirty = false; // có câu trả lời mới chưa ghi vào lịch sử
+  let attemptId = review ? null : currentAttempt(items[0].lesson.id)?.id;
   // Ở chế độ ôn, điểm cũ là điểm sai nên bắt đầu lại từ đầu
   const now = items.map((it) => { const a = getAnswer(it.lesson.id, it.index); return review ? { value: '', score: null } : { value: a?.value ?? '', score: a?.score ?? null }; });
   const save = (i) => { setAnswer(items[i].lesson.id, items[i].index, { ...now[i] }); };
@@ -30,7 +32,7 @@ export function mountQuiz(box, { items, review = false, next, onPass }) {
 
   const feedback = (it, a) => {
     const ok = a.score === 1;
-    const ans = it.q.type === 'choice' ? it.q.options[it.q.answer] : it.q.type === 'number' ? num(it.q.answer, 3).replace(/,?0+$/, '') : '';
+    const ans = answerText(it.q);
     return `<div class="fb ${ok ? 'ok' : 'no'}"><i>${icon(ok ? 'check' : 'x')}</i><div><b>${ok ? 'Đúng rồi' : 'Chưa đúng'}</b>
       ${ok ? '' : `<p>Đáp án: ${inline(ans)}</p>`}<p>${inline(it.q.explain)}</p></div></div>`;
   };
@@ -71,6 +73,24 @@ export function mountQuiz(box, { items, review = false, next, onPass }) {
     }).join('\n\n');
   }
 
+  const answerText = (q) => (q.type === 'choice' ? q.options[q.answer] : q.type === 'number' ? num(q.answer, 3).replace(/,?0+$/, '') : null);
+  function record() {
+    dirty = false;
+    attemptId ??= crypto.randomUUID();
+    recordAttempt({
+      id: attemptId,
+      title: review ? 'Ôn câu sai' : items[0].lesson.title,
+      lesson: review ? null : items[0].lesson.id,
+      points: now.reduce((s, a) => s + (a.score || 0), 0),
+      total: items.length,
+      items: items.map((it, i) => ({
+        q: it.q.q, type: it.q.type, score: now[i].score,
+        answer: String(it.q.type === 'choice' ? it.q.options[now[i].value] : now[i].value),
+        correct: answerText(it.q),
+      })),
+    });
+  }
+
   function result() {
     cur = items.length;
     const pts = now.reduce((s, a) => s + (a.score || 0), 0); const r = pts / items.length; const pass = r >= PASS;
@@ -81,13 +101,14 @@ export function mountQuiz(box, { items, review = false, next, onPass }) {
       <p>${review ? 'Câu làm đúng đã rời khỏi danh sách ôn.' : pass ? 'Bài này đã được đánh dấu là đã học.' : `Cần từ ${fmt(Math.ceil(PASS * items.length * 2) / 2)} điểm để qua. Câu sai đã được gom vào mục Ôn câu sai.`}</p>
       <ul class="recap">${items.map((it, i) => `<li class="${now[i].score === 1 ? 'ok' : 'no'}"><button data-go="${i}">${icon(now[i].score === 1 ? 'check' : 'x')}<span>${inline(it.q.q)}</span></button></li>`).join('')}</ul>
       <div class="row">${next ? `<a class="btn" href="${next.href}">${esc(next.text)}</a>` : ''}
-      ${review ? '' : '<button class="btn ghost" data-act="again">Làm lại</button>'}<button class="btn ghost" data-act="copyall">Chép bài làm</button></div></div>`;
+      ${review ? '' : '<button class="btn ghost" data-act="again">Làm lại</button>'}<button class="btn ghost" data-act="copyall">Chép bài làm</button></div>
+      <a href="#/history">Xem các lần làm trước</a></div>`;
     countUp($('.score b', box), pts, (v) => fmt(v === pts ? pts : Math.round(v)), 900);
     return pass;
   }
 
   function answer(value, score) {
-    Object.assign(now[cur], { value, score });
+    Object.assign(now[cur], { value, score }); dirty = true;
     save(cur); question(false);
     $('.qz', box).classList.add(score === 1 ? 'yay' : 'nope');
     $('[data-act=next]', box)?.focus({ preventScroll: true });
@@ -105,6 +126,7 @@ export function mountQuiz(box, { items, review = false, next, onPass }) {
     if (cur + 1 < items.length) { open(cur + 1); $('.opt, #qnum, #qtext', box)?.focus({ preventScroll: true }); return; }
     const missing = now.findIndex((a) => a.score == null);
     if (missing >= 0) { open(missing); return; }
+    if (dirty) record();
     if (result()) { onPass?.(); confetti($('.score', box)); }
   }
 
@@ -117,7 +139,7 @@ export function mountQuiz(box, { items, review = false, next, onPass }) {
       $$('.opt', box).forEach((b) => { const on = b === t; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
       $('[data-act=check]', box).disabled = false;
     }
-    if (t.dataset.rate) { now[cur].score = Number(t.dataset.rate); save(cur); question(false); $('[data-act=next]', box).focus({ preventScroll: true }); }
+    if (t.dataset.rate) { now[cur].score = Number(t.dataset.rate); dirty = true; save(cur); question(false); $('[data-act=next]', box).focus({ preventScroll: true }); }
     if (t.dataset.go) open(Number(t.dataset.go));
     const act = t.dataset.act;
     if (act === 'check') check();
@@ -125,7 +147,7 @@ export function mountQuiz(box, { items, review = false, next, onPass }) {
     if (act === 'reveal') { now[cur].open = true; question(false); }
     if (act === 'copyone') copy(t, `Chấm giúp t câu này:\n${items[cur].q.q}\n\nTrả lời: ${now[cur].value || '(bỏ trống)'}`);
     if (act === 'copyall') copy(t, `Bài làm "${items[0].lesson.title}":\n\n${asText()}`);
-    if (act === 'again') { resetQuiz(items[0].lesson.id); now.forEach((a) => { a.value = ''; a.score = null; a.open = false; }); open(0); }
+    if (act === 'again') { resetQuiz(items[0].lesson.id); attemptId = null; now.forEach((a) => { a.value = ''; a.score = null; a.open = false; }); open(0); }
   };
   let timer;
   const onInput = (e) => {
@@ -145,6 +167,6 @@ export function mountQuiz(box, { items, review = false, next, onPass }) {
   box.addEventListener('click', onClick); box.addEventListener('input', onInput); addEventListener('keydown', onKey);
 
   const first = now.findIndex((a) => a.score == null);
-  if (first < 0) result(); else open(first);
+  if (first < 0) { if (!review && !attemptId) record(); result(); } else open(first);
   return () => { if (timer && !review && now[cur]) { clearTimeout(timer); if (now[cur].value) save(cur); } removeEventListener('keydown', onKey); };
 }

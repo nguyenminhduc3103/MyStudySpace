@@ -1,12 +1,15 @@
 import { $, esc, calm } from './lib/dom.js';
 import { loadCourse } from './lib/content.js';
-import { initStore, wrongAnswers, exportData, importData } from './lib/store.js';
+import { initStore, wrongAnswers } from './lib/store.js';
+import { initSync } from './lib/sync.js';
 import { transition, toggleTheme } from './lib/fx.js';
 import { setupSearch } from './search.js';
 import { homeView } from './views/home.js';
 import { dayView } from './views/day.js';
 import { lessonView } from './views/lesson.js';
 import { reviewView } from './views/review.js';
+import { historyView } from './views/history.js';
+import { setupPanel } from './syncpanel.js';
 
 const main = $('#main');
 let cleanup = () => {};
@@ -17,6 +20,7 @@ async function resolveView(course) {
   const [name, a, b] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   if (!name) return homeView(course);
   if (name === 'review') return reviewView(course);
+  if (name === 'history') return historyView();
   if (name === 'day') {
     const day = course.days.find((d) => d.n === Number(a));
     if (day) return dayView(course, day);
@@ -61,25 +65,6 @@ function updateBadge() {
   $('#reviewCount').hidden = !n;
 }
 
-function setupBackup() {
-  const dlg = $('#backup'); const msg = $('#backupMsg');
-  $('#openBackup').onclick = () => { msg.textContent = ''; dlg.showModal(); };
-  $('#closeBackup').onclick = () => dlg.close();
-  $('#exportBtn').onclick = () => {
-    const url = URL.createObjectURL(new Blob([exportData()], { type: 'application/json' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: 'mystudyspace-tien-do.json' });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    msg.textContent = 'Đã tải file xuống.';
-  };
-  $('#importFile').onchange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    try { importData(await file.text()); msg.textContent = 'Đã khôi phục tiến độ.'; dispatchEvent(new Event('hashchange')); } catch { msg.textContent = 'File này không phải bản sao lưu của MyStudySpace.'; }
-    e.target.value = '';
-  };
-}
-
 document.addEventListener('click', (e) => {
   const copy = e.target.closest('.copy');
   if (copy) {
@@ -104,12 +89,18 @@ try {
   const course = await loadCourse();
   initStore(course);
   setupSearch(course);
-  setupBackup();
   updateBadge();
   addEventListener('progress', updateBadge);
   addEventListener('hashchange', () => show(course));
   if (!window.katex) await new Promise((ok) => { addEventListener('load', ok, { once: true }); });
   await show(course, true);
+  // Máy khác vừa có dữ liệu mới: vẽ lại, trừ khi người học đang làm dở
+  addEventListener('progress', (e) => {
+    const quizTouched = $('#quizbox .segs .ok, #quizbox .segs .no, #quizbox .opt.sel') || $('#quizbox')?.contains(document.activeElement);
+    if (e.detail?.remote && !quizTouched && scrollY < 300) dispatchEvent(new Event('hashchange'));
+  });
+  initSync(course.sync.repo);
+  setupPanel();
 } catch (err) {
   main.innerHTML = `<div class="page narrow msg"><h1>Chưa tải được nội dung</h1><p>${esc(err.message)}</p><p>Nếu bạn mở thẳng file <code>index.html</code>, hãy chạy <code>python3 -m http.server</code> trong thư mục này rồi vào <code>localhost:8000</code>.</p></div>`;
 }

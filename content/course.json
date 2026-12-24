@@ -1,6 +1,9 @@
 {
   "title": "LLM & AI Engineering",
   "subtitle": "Lộ trình 14 ngày, 2–3 giờ mỗi ngày",
+  "sync": {
+    "repo": "nguyenminhduc3103/MyStudyData"
+  },
   "alreadyDone": {
     "days": [
       1,

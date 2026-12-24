@@ -12,7 +12,7 @@ Sổ tay tự học LLM và AI Engineering: bài ngắn, mô phỏng kéo thả,
 | Mô phỏng tương tác | `assets/js/widgets.js` |
 | Bộ màu | `assets/css/palettes.css` |
 | Giao diện | `assets/css/` |
-| Tiến độ, điểm và câu tự luận của bạn | Trong trình duyệt (localStorage), không nằm trong repo. Nút tải xuống ở góc phải để sao lưu |
+| Tiến độ, điểm, câu tự luận và lịch sử làm bài của bạn | Trong trình duyệt (localStorage). Khi đã kết nối GitHub thì ghi thêm vào repo private khai báo ở `sync.repo` trong `content/course.json` |
 
 ## Xem trên máy
 
@@ -63,3 +63,12 @@ Rồi mở <http://localhost:8000>. Mở thẳng file `index.html` sẽ không c
 ## Thư viện đi kèm
 
 KaTeX, marked, highlight.js và các font Lexend, Be Vietnam Pro, JetBrains Mono nằm sẵn trong `assets/vendor/`, kèm giấy phép.
+
+## Lưu lịch sử lên GitHub
+
+Bấm nút đám mây ở góc phải và làm theo hướng dẫn trong đó. Site ghi hai loại file vào repo private:
+
+- `history/2026-12.json`: từng lần làm bài trong tháng, gồm câu hỏi, câu trả lời, đáp án và điểm.
+- `progress.json`: bài đã học và câu trả lời gần nhất.
+
+Mã truy cập chỉ nằm trong trình duyệt đã dán, không có trong repo hay file sao lưu. Hai máy cùng dùng thì dữ liệu được gộp, thao tác sau cùng thắng.
