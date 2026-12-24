@@ -1,0 +1,35 @@
+{
+  "questions": [
+    {
+      "type": "number",
+      "q": "Model 3B tham số ở BF16 (2 byte mỗi tham số). Trọng số của 4 model cùng cỡ tốn khoảng bao nhiêu GB?",
+      "answer": 24,
+      "tolerance": 0.5,
+      "explain": "3 × 2 = 6 GB mỗi model, nhân 4 là 24 GB, chưa tính optimizer và activation."
+    },
+    {
+      "type": "choice",
+      "q": "Phần nào khiến mỗi bước PPO chậm nhất về bản chất?",
+      "options": [
+        "Phải sinh văn bản từng token trước khi tính loss",
+        "Phải đọc dataset từ ổ cứng",
+        "Phải tính softmax",
+        "Phải lưu checkpoint"
+      ],
+      "answer": 0,
+      "explain": "Sinh văn bản là tuần tự: token sau phải chờ token trước."
+    },
+    {
+      "type": "choice",
+      "q": "Value model dự đoán sai thì hậu quả dây chuyền là gì?",
+      "options": [
+        "Chỉ làm log xấu đi",
+        "Advantage sai, rồi policy học sai",
+        "Reward Model tự sửa lại",
+        "Không sao vì có clipping"
+      ],
+      "answer": 1,
+      "explain": "Advantage được tính từ V. V sai thì hướng cập nhật của policy cũng sai theo."
+    }
+  ]
+}

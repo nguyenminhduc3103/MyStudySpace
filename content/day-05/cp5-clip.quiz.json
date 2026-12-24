@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "type": "choice",
+      "q": "A > 0, ρ = 1,4, ε = 0,2. Gradient của token này thế nào?",
+      "options": [
+        "Lớn hơn bình thường 1,4 lần",
+        "Bằng 0, vì objective đã bị chặn ở 1,2A",
+        "Đổi dấu",
+        "Token bị xóa khỏi batch"
+      ],
+      "answer": 1,
+      "explain": "min(1,4A; 1,2A) = 1,2A là hằng số theo θ, nên không đẩy xác suất lên thêm."
+    },
+    {
+      "type": "number",
+      "q": "A = −2, ρ = 1,5, ε = 0,2. Giá trị của L^CLIP là bao nhiêu?",
+      "answer": -3,
+      "tolerance": 0.01,
+      "explain": "min(1,5 × −2; 1,2 × −2) = min(−3; −2,4) = −3. Không bị chặn, token xấu vẫn bị phạt đủ."
+    },
+    {
+      "type": "choice",
+      "q": "KL penalty và clipping khác nhau ở đâu?",
+      "options": [
+        "KL so với model gốc đóng băng, clipping so với policy vừa sinh batch",
+        "KL so với policy vừa sinh batch, clipping so với model gốc",
+        "Cả hai đều so với Reward Model",
+        "Không khác, chỉ là hai tên gọi"
+      ],
+      "answer": 0,
+      "explain": "KL là mỏ neo toàn cục, chặn độ lệch tổng cộng. Clipping giới hạn độ lớn của từng lần cập nhật."
+    },
+    {
+      "type": "essay",
+      "q": "Vì sao PPO dùng min(ρA, clip(ρ)A) thay vì chỉ clip(ρ)A?",
+      "sample": "Lấy min tạo một cận dưới bi quan. Khi cập nhật có lợi và đã đi đủ xa thì phần lợi bị chặn. Khi cập nhật có hại, ví dụ A < 0 mà ρ > 1 + ε, min chọn bản không clip nên vẫn phạt đầy đủ và sửa được sai. Chỉ dùng clip(ρ)A thì gradient bằng 0 cả trong những trường hợp cần sửa."
+    }
+  ]
+}

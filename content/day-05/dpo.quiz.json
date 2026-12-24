@@ -1,0 +1,35 @@
+{
+  "questions": [
+    {
+      "type": "choice",
+      "q": "Vì sao DPO không cần Reward Model riêng?",
+      "options": [
+        "Vì dùng điểm do người chấm trực tiếp",
+        "Vì reward viết được qua log(π/π_ref), còn Z(x) triệt tiêu khi lấy hiệu",
+        "Vì DPO chỉ là SFT trên câu chosen",
+        "Vì Value model thay cho nó"
+      ],
+      "answer": 1,
+      "explain": "Nghiệm đóng của mục tiêu RLHF cho phép viết reward bằng chính policy."
+    },
+    {
+      "type": "number",
+      "q": "Lúc mới train DPO, π_θ = π_ref. Loss bằng bao nhiêu? (làm tròn 2 chữ số)",
+      "answer": 0.69,
+      "tolerance": 0.01,
+      "explain": "Cả hai log-ratio bằng 0, nên loss = −ln σ(0) = −ln 0,5 = 0,693."
+    },
+    {
+      "type": "number",
+      "q": "Log-ratio của chosen là +2, của rejected là −1, β = 0,1. Số đưa vào sigmoid bằng bao nhiêu?",
+      "answer": 0.3,
+      "tolerance": 0.001,
+      "explain": "0,1 × (2 − (−1)) = 0,3."
+    },
+    {
+      "type": "essay",
+      "q": "Bạn cần model trả lời theo phong cách công ty, có 5.000 cặp chosen/rejected và một GPU 32 GB. Chọn PPO, DPO hay GRPO? Vì sao?",
+      "sample": "DPO hợp nhất: dữ liệu đã ở dạng cặp so sánh, chỉ cần policy và reference (dùng LoRA thì tắt adapter là có reference), ổn định và vừa một GPU. PPO cần 4 model và phải train Reward Model, quá nặng. GRPO cần reward kiểm chứng tự động, khó áp dụng cho “phong cách”. Nên SFT trước rồi DPO."
+    }
+  ]
+}

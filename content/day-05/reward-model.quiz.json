@@ -1,0 +1,33 @@
+{
+  "questions": [
+    {
+      "type": "choice",
+      "q": "Reward Model kiểu so sánh cặp được train bằng loss nào?",
+      "options": [
+        "MSE với điểm người chấm",
+        "−log σ(r_w − r_l)",
+        "Cross-entropy trên từ vựng",
+        "KL(π ‖ π_ref)"
+      ],
+      "answer": 1,
+      "explain": "Người chỉ cho biết câu nào hơn. Loss này tối đa hóa xác suất câu chosen thắng và chỉ phụ thuộc hiệu điểm."
+    },
+    {
+      "type": "choice",
+      "q": "Cộng 100 vào điểm của mọi câu trả lời thì loss của Reward Model thay đổi thế nào?",
+      "options": [
+        "Tăng lên",
+        "Giảm về 0",
+        "Không đổi",
+        "Đổi dấu"
+      ],
+      "answer": 2,
+      "explain": "Loss chỉ phụ thuộc r_w − r_l, hằng số cộng thêm bị triệt tiêu."
+    },
+    {
+      "type": "essay",
+      "q": "Reward Model chấm rất cao những câu trả lời dài. Tối ưu reward liên tục thì chuyện gì xảy ra, và vì sao model lại kém hữu ích đi dù điểm tăng?",
+      "sample": "Policy học được rằng cứ viết dài là được điểm, nên kéo dài và lặp ý. Reward Model chỉ là thước đo gần đúng của sở thích người; tối ưu quá mức thì điểm số lệch khỏi mục tiêu thật. Đây là reward hacking, và KL penalty giúp hạn chế nó."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "type": "choice",
+      "q": "Trong RLHF, một **action** là gì?",
+      "options": [
+        "Cả câu trả lời",
+        "Một token được chọn",
+        "Một lần cập nhật trọng số",
+        "Một prompt trong batch"
+      ],
+      "answer": 1,
+      "explain": "Mỗi bước policy chọn một token trong từ vựng. Cả câu trả lời là một episode."
+    },
+    {
+      "type": "choice",
+      "q": "Trong 4 model của PPO-RLHF, những model nào được train?",
+      "options": [
+        "Policy và Value",
+        "Policy và Reward",
+        "Reference và Reward",
+        "Cả bốn"
+      ],
+      "answer": 0,
+      "explain": "Reference và Reward bị đóng băng. Policy học sinh câu tốt hơn, Value học dự đoán return."
+    },
+    {
+      "type": "choice",
+      "q": "Lợi thế của việc học on-policy là gì?",
+      "options": [
+        "Không cần sinh văn bản",
+        "Model học từ chính câu nó sinh ra nên sửa được lỗi của nó",
+        "Không cần reward",
+        "Chạy được trên CPU"
+      ],
+      "answer": 1,
+      "explain": "SFT chỉ thấy câu của người. RL cho model thấy hậu quả của chính lựa chọn của nó."
+    }
+  ]
+}

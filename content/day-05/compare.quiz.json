@@ -1,0 +1,33 @@
+{
+  "questions": [
+    {
+      "type": "choice",
+      "q": "Bạn có bộ bài toán kèm đáp án số để kiểm tra tự động. Sau SFT nên thử gì?",
+      "options": [
+        "DPO",
+        "GRPO",
+        "Chỉ SFT thêm",
+        "PPO với Reward Model học từ người"
+      ],
+      "answer": 1,
+      "explain": "Reward đúng/sai tính được bằng luật, đúng thế mạnh của GRPO."
+    },
+    {
+      "type": "choice",
+      "q": "Hai phương pháp nào **không** phải sinh câu mới trong lúc train?",
+      "options": [
+        "SFT và DPO",
+        "PPO và GRPO",
+        "DPO và GRPO",
+        "SFT và PPO"
+      ],
+      "answer": 0,
+      "explain": "SFT và DPO học từ dữ liệu có sẵn, nên nhanh và ổn định hơn nhưng không khám phá được câu mới."
+    },
+    {
+      "type": "essay",
+      "q": "Giải thích cho một người bạn trong 4 câu: SFT, PPO, DPO và GRPO khác nhau ở tín hiệu học như thế nào?",
+      "sample": "SFT học từ câu trả lời mẫu, token nào giống mẫu thì được khuyến khích. PPO học từ điểm của Reward Model, chia công cho từng token bằng advantage. DPO học thẳng từ cặp câu tốt và câu kém, không cần Reward Model. GRPO sinh một nhóm câu, câu nào hơn trung bình nhóm thì được đẩy lên."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "questions": [
+    {
+      "type": "number",
+      "q": "Reward 9, KL 3, β = 2. Objective bằng bao nhiêu?",
+      "answer": 3,
+      "tolerance": 0.01,
+      "explain": "9 − 2 × 3 = 3."
+    },
+    {
+      "type": "choice",
+      "q": "Tăng β từ 0,1 lên 5 thì policy có xu hướng gì?",
+      "options": [
+        "Bị cấm học hành vi mới hoàn toàn",
+        "Đứng sát model gốc, chỉ đổi khi reward tăng thêm đủ bù 5 × KL",
+        "Chạy theo Reward Model mạnh hơn",
+        "Không đổi, vì β chỉ ảnh hưởng value model"
+      ],
+      "answer": 1,
+      "explain": "β lớn là phạt nặng chứ không phải cấm. Thay đổi nào có reward tăng thêm lớn hơn β·KL thì vẫn đáng."
+    },
+    {
+      "type": "choice",
+      "q": "Vì sao Reference Model phải đóng băng?",
+      "options": [
+        "Để tiết kiệm VRAM",
+        "Để luôn đo độ lệch so với cùng một mốc gốc",
+        "Vì nó không có gradient",
+        "Để tăng điểm reward"
+      ],
+      "answer": 1,
+      "explain": "Nếu reference đi theo policy, KL chỉ đo từng bước nhỏ và policy có thể trôi rất xa mà penalty vẫn thấp."
+    },
+    {
+      "type": "choice",
+      "q": "KL penalty chủ yếu ngăn điều gì?",
+      "options": [
+        "Sinh văn bản quá chậm",
+        "Reward hacking và mất khả năng ngôn ngữ ban đầu",
+        "Value model bị overfit",
+        "Từ vựng quá lớn"
+      ],
+      "answer": 1,
+      "explain": "Không có mỏ neo, policy sẽ khai thác lỗ hổng của Reward Model."
+    }
+  ]
+}

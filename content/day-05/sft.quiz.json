@@ -1,0 +1,35 @@
+{
+  "questions": [
+    {
+      "type": "choice",
+      "q": "Vì sao token của prompt có nhãn `-100` trong SFT?",
+      "options": [
+        "Để tiết kiệm VRAM khi tính attention",
+        "Để loss chỉ tính trên phần response",
+        "Vì tokenizer không mã hóa được prompt",
+        "Để tăng learning rate cho phần response"
+      ],
+      "answer": 1,
+      "explain": "`-100` là `ignore_index` của cross-entropy. Model vẫn nhìn thấy prompt qua attention, nhưng không bị phạt khi đoán sai token của prompt."
+    },
+    {
+      "type": "number",
+      "q": "Model gán xác suất 0,5 cho token đúng. Loss của token đó là bao nhiêu? (làm tròn 2 chữ số)",
+      "answer": 0.69,
+      "tolerance": 0.01,
+      "explain": "Loss = −ln(0,5) = 0,693."
+    },
+    {
+      "type": "choice",
+      "q": "SFT **không** dạy được điều gì?",
+      "options": [
+        "Trả lời đúng định dạng của một trợ lý",
+        "Dừng lại khi đã trả lời xong",
+        "Phân biệt câu nào tốt hơn trong hai câu đều đúng",
+        "Bắt chước phong cách của dữ liệu mẫu"
+      ],
+      "answer": 2,
+      "explain": "SFT chỉ thấy một câu mẫu cho mỗi prompt nên không có khái niệm “tốt hơn”. Đó là việc của preference data và reward."
+    }
+  ]
+}

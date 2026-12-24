@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MyStudySpace</title>
+<meta name="description" content="Sổ tay tự học LLM và AI Engineering: bài ngắn, mô phỏng kéo thả và quiz chấm điểm ngay.">
+<meta name="theme-color" content="#2a3bea">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/vendor/fonts/lexend-vietnamese-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/home.css">
+<link rel="stylesheet" href="assets/css/lesson.css">
+<script>
+// Đặt theme trước khi vẽ để không bị nháy sáng
+try { const t = localStorage.getItem('mss-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Tới nội dung chính</a>
+
+<header class="top" id="top">
+  <a class="logo" href="#/" aria-label="MyStudySpace, trang chủ">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--brand)"/><path d="M6 8c3 0 3 11 8 13s6 2 12 2.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="23.5" r="4" fill="var(--sun)"/></svg>
+    <span>MyStudySpace</span>
+  </a>
+  <nav class="tools" aria-label="Công cụ">
+    <button class="tool search-btn" id="openSearch"><svg class="i"><use href="#i-search"/></svg><span>Tìm bài</span><kbd>Ctrl K</kbd></button>
+    <a class="tool" href="#/review" id="reviewLink"><svg class="i"><use href="#i-redo"/></svg><span>Ôn câu sai</span><b class="badge" id="reviewCount" hidden></b></a>
+    <button class="tool sq" id="themeBtn" aria-label="Đổi sáng/tối"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg></button>
+    <button class="tool sq" id="openBackup" aria-label="Sao lưu tiến độ"><svg class="i"><use href="#i-save"/></svg></button>
+  </nav>
+  <i class="readbar" id="readbar"></i>
+</header>
+
+<main id="main" tabindex="-1"><p class="loading">Đang mở sổ tay…</p></main>
+
+<dialog id="search" class="sheet" aria-label="Tìm bài học">
+  <input id="searchInput" type="search" placeholder="Tìm bài, ngày hoặc chủ đề…" autocomplete="off" aria-label="Từ khóa">
+  <div id="searchList" class="results"></div>
+</dialog>
+
+<dialog id="backup" class="sheet pad" aria-labelledby="backupT">
+  <h2 id="backupT">Sao lưu tiến độ</h2>
+  <p>Bài đã học, điểm quiz và câu tự luận của bạn nằm trong trình duyệt này. Muốn sang máy khác thì tải file xuống rồi mở lại ở máy kia.</p>
+  <div class="row">
+    <button class="btn" id="exportBtn">Tải file sao lưu</button>
+    <label class="btn ghost" for="importFile">Mở file sao lưu</label>
+    <input type="file" id="importFile" accept="application/json" class="sr">
+  </div>
+  <p class="note" id="backupMsg" role="status"></p>
+  <button class="link" id="closeBackup">Đóng</button>
+</dialog>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.3-5.200M5 4v4.500h4.5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.400M18.4 5.6 17 7M7 17l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.500A8 8 0 0 1 9.5 4.500a8 8 0 1 0 10 10z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19.500h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.500L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14m-5.5-5.500L19 12l-5.5 5.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.500h11M9 12h11M9 17.500h11M4.5 6.500h.01M4.5 12h.01M4.5 17.500h.01"/></symbol>
+</svg>
+
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script type="module" src="assets/js/app.js"></script>
+<noscript>Trang này cần JavaScript để hiện bài học.</noscript>
+</body>
+</html>

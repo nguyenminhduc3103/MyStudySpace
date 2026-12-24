@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "type": "choice",
+      "q": "R1-Zero khác R1 ở điểm nào?",
+      "options": [
+        "R1-Zero dùng PPO, R1 dùng DPO",
+        "R1-Zero chạy RL thẳng từ base model, R1 có SFT cold-start trước",
+        "R1-Zero lớn hơn R1",
+        "R1-Zero không có reward"
+      ],
+      "answer": 1,
+      "explain": "R1-Zero cho thấy RL thuần có thể sinh ra khả năng suy luận. R1 thêm cold-start để output dễ đọc hơn."
+    },
+    {
+      "type": "choice",
+      "q": "Reward của R1-Zero gồm những gì?",
+      "options": [
+        "Điểm của người chấm từng câu",
+        "Đáp án đúng và đúng định dạng",
+        "Độ dài câu trả lời",
+        "Điểm từ một Value model"
+      ],
+      "answer": 1,
+      "explain": "Cả hai đều kiểm tra được bằng luật, không cần Reward Model học từ người."
+    },
+    {
+      "type": "choice",
+      "q": "Muốn một model nhỏ biết suy luận, cách nào thường hiệu quả hơn?",
+      "options": [
+        "Tự chạy RL từ đầu",
+        "SFT trên output của model lớn (distillation)",
+        "Tăng temperature",
+        "Bỏ hết prompt"
+      ],
+      "answer": 1,
+      "explain": "Bài báo R1 cho thấy distill hiệu quả hơn tự chạy RL trên model nhỏ."
+    }
+  ]
+}

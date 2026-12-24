@@ -1,0 +1,395 @@
+{
+  "title": "LLM & AI Engineering",
+  "subtitle": "Lộ trình 14 ngày, 2–3 giờ mỗi ngày",
+  "alreadyDone": {
+    "days": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "lessons": [
+      "day-05/sft",
+      "day-05/reward-model",
+      "day-05/cp1-rl",
+      "day-05/cp2-policy-gradient",
+      "day-05/cp3-kl"
+    ]
+  },
+  "phases": [
+    {
+      "title": "Kiến trúc LLM và fine-tuning",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "title": "AI Agent nâng cao",
+      "days": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "title": "Inference và triển khai",
+      "days": [
+        11,
+        12
+      ]
+    },
+    {
+      "title": "Dự án cuối: Research Agent",
+      "days": [
+        13,
+        14
+      ]
+    }
+  ],
+  "days": [
+    {
+      "n": 1,
+      "title": "Kiến trúc Transformer",
+      "goal": "Hiểu luồng dữ liệu từ token đến dự đoán token kế tiếp.",
+      "topics": [
+        "Tokenization: BPE, WordPiece, SentencePiece",
+        "Token ID, vocabulary, embedding",
+        "Positional encoding",
+        "Self-attention, Q/K/V, scaled dot-product",
+        "Multi-head attention",
+        "Causal masking",
+        "Decoder-only Transformer"
+      ],
+      "practice": [
+        "Viết một lớp Self-Attention nhỏ bằng PyTorch",
+        "Tự tính Q, K, V và quan sát attention matrix",
+        "Thử thay đổi causal mask"
+      ],
+      "deliverable": "Notebook giải thích và cài đặt Self-Attention"
+    },
+    {
+      "n": 2,
+      "title": "LLM hiện đại và cách train",
+      "goal": "Đọc được config của Qwen hoặc Llama và biết từng tham số làm gì.",
+      "topics": [
+        "Residual connection",
+        "LayerNorm và RMSNorm",
+        "RoPE",
+        "SwiGLU, MLP/FFN",
+        "MHA, MQA, GQA",
+        "Pre-training, next-token prediction",
+        "Cross-entropy loss, teacher forcing",
+        "Context window"
+      ],
+      "practice": [
+        "Dựng một Transformer Block đơn giản",
+        "Đọc config của một model Qwen hoặc Llama"
+      ],
+      "deliverable": "Sơ đồ Transformer Block và notebook chạy thử"
+    },
+    {
+      "n": 3,
+      "title": "LoRA, QLoRA và quantization",
+      "goal": "Giải thích vì sao chỉ train vài phần trăm tham số mà vẫn hiệu quả.",
+      "topics": [
+        "Full fine-tuning và PEFT",
+        "Low-rank approximation, ΔW = BA",
+        "Rank, alpha, dropout, target modules",
+        "INT8, INT4, FP16, BF16",
+        "NF4, double quantization, QLoRA",
+        "Ước lượng VRAM"
+      ],
+      "practice": [
+        "Viết một LoRA layer nhỏ",
+        "So số tham số trainable và frozen",
+        "Ước lượng VRAM trước khi train"
+      ],
+      "deliverable": "Notebook LoRA và bảng so sánh Full FT, LoRA, QLoRA"
+    },
+    {
+      "n": 4,
+      "title": "Thực hành fine-tuning",
+      "goal": "Có một pipeline fine-tuning nhỏ dùng lại được.",
+      "topics": [
+        "Transformers, Datasets, PEFT, TRL",
+        "Tokenizer và chat template",
+        "Instruction dataset",
+        "Training arguments, gradient accumulation",
+        "Gradient checkpointing",
+        "Evaluation và overfitting"
+      ],
+      "practice": [
+        "Chuẩn bị dataset, chia train/validation",
+        "Train, lưu và load lại LoRA adapter",
+        "So output trước và sau fine-tune"
+      ],
+      "deliverable": "LoRA adapter đã train, hoặc notebook training chạy được"
+    },
+    {
+      "n": 5,
+      "title": "Alignment và reasoning",
+      "goal": "Biến một model biết nói thành model nói đúng ý và biết suy luận.",
+      "topics": [
+        "SFT",
+        "Reward Model",
+        "RLHF và PPO",
+        "DPO",
+        "GRPO",
+        "DeepSeek-R1"
+      ],
+      "practice": [
+        "Tính tay một ví dụ DPO loss",
+        "Mô phỏng GRPO bằng dữ liệu nhỏ"
+      ],
+      "deliverable": "Bảng so sánh SFT, PPO/RLHF, DPO và GRPO",
+      "lessons": [
+        {
+          "slug": "sft",
+          "title": "SFT: học bằng câu trả lời mẫu",
+          "minutes": 8,
+          "summary": "Dạy base model trả lời thay vì viết tiếp văn bản."
+        },
+        {
+          "slug": "reward-model",
+          "title": "Reward Model: biến sở thích thành con số",
+          "minutes": 8,
+          "summary": "Từ “A hay hơn B” ra một hàm chấm điểm tự động."
+        },
+        {
+          "slug": "cp1-rl",
+          "title": "CP1 · LLM như một bài toán RL",
+          "minutes": 6,
+          "summary": "State, action, reward là gì khi agent là một LLM."
+        },
+        {
+          "slug": "cp2-policy-gradient",
+          "title": "CP2 · Policy gradient và baseline",
+          "minutes": 8,
+          "summary": "Đẩy xác suất câu được thưởng, kéo câu bị phạt."
+        },
+        {
+          "slug": "cp3-kl",
+          "title": "CP3 · Reward trừ KL penalty",
+          "minutes": 8,
+          "summary": "Mỏ neo giữ model không chạy theo lỗ hổng của Reward Model."
+        },
+        {
+          "slug": "cp4-gae",
+          "title": "CP4 · Advantage, Value model, GAE",
+          "minutes": 12,
+          "summary": "Token nào thực sự có công trong một câu được điểm cao?"
+        },
+        {
+          "slug": "cp5-clip",
+          "title": "CP5 · PPO clipped objective",
+          "minutes": 10,
+          "summary": "Cập nhật nhiều lần trên cùng dữ liệu mà không sụp."
+        },
+        {
+          "slug": "cp6-ppo-limits",
+          "title": "CP6 · Hạn chế của PPO",
+          "minutes": 6,
+          "summary": "Bốn model trong VRAM và lối rẽ sang DPO."
+        },
+        {
+          "slug": "dpo",
+          "title": "DPO: học thẳng từ cặp so sánh",
+          "minutes": 10,
+          "summary": "Bỏ Reward Model, biến RLHF thành bài toán supervised."
+        },
+        {
+          "slug": "grpo",
+          "title": "GRPO: PPO không cần Value model",
+          "minutes": 8,
+          "summary": "Lấy điểm trung bình của cả nhóm làm mốc."
+        },
+        {
+          "slug": "r1",
+          "title": "Reasoning model và DeepSeek-R1",
+          "minutes": 7,
+          "summary": "RL với reward theo luật dạy model nghĩ lâu hơn."
+        },
+        {
+          "slug": "compare",
+          "title": "Tổng kết: chọn phương pháp nào?",
+          "minutes": 6,
+          "summary": "SFT, PPO, DPO, GRPO đặt cạnh nhau."
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "title": "Agent cơ bản và LangGraph",
+      "goal": "Phân biệt chain, workflow, agent và tự dựng một agent loop.",
+      "topics": [
+        "Chain, workflow và agent",
+        "Agent loop, ReAct",
+        "StateGraph: node, edge, conditional edge",
+        "Quản lý state",
+        "Checkpoint",
+        "Điều kiện dừng"
+      ],
+      "practice": [
+        "Dựng agent có ít nhất 2 tool",
+        "Cho agent tự quyết định tiếp tục hay dừng",
+        "Quan sát state sau mỗi node"
+      ],
+      "deliverable": "Agent loop có state và conditional routing"
+    },
+    {
+      "n": 7,
+      "title": "Tool calling và planning",
+      "goal": "Agent làm được việc nhiều bước và chịu được lỗi của tool.",
+      "topics": [
+        "Native function calling, JSON Schema",
+        "Structured output",
+        "Tool registry, chọn tool",
+        "Task decomposition, planning",
+        "Chạy tool song song",
+        "Retry, error recovery",
+        "Kiểm tra kết quả tool"
+      ],
+      "practice": [
+        "Tạo ít nhất 3 tool khác nhau",
+        "Xử lý tool lỗi và output không hợp lệ"
+      ],
+      "deliverable": "Agent dùng tool, làm được nhiệm vụ nhiều bước"
+    },
+    {
+      "n": 8,
+      "title": "Deep Research Agent",
+      "goal": "Tìm nhiều vòng, kiểm chứng nguồn, biết lúc nào nên dừng.",
+      "topics": [
+        "Query decomposition, search planning",
+        "Iterative search",
+        "Lọc và đánh giá nguồn",
+        "Thu thập và đối chiếu bằng chứng",
+        "Reflection",
+        "Tổng hợp nghiên cứu",
+        "Điều kiện dừng"
+      ],
+      "practice": [
+        "Dựng agent có ít nhất 2 vòng tìm kiếm",
+        "Giới hạn số vòng và số lần gọi tool",
+        "Tách bằng chứng khỏi suy đoán"
+      ],
+      "deliverable": "Workflow nghiên cứu có iterative search và tổng hợp bằng chứng"
+    },
+    {
+      "n": 9,
+      "title": "Human-in-the-loop",
+      "goal": "Agent biết dừng để hỏi người và chạy tiếp từ chỗ dừng.",
+      "topics": [
+        "Interrupt và resume",
+        "Checkpointing, persistent state",
+        "Human approval, review và edit",
+        "Idempotency",
+        "Long-running workflow",
+        "Failure recovery"
+      ],
+      "practice": [
+        "Xin duyệt trước một hành động nhạy cảm",
+        "Xử lý approve, reject và bổ sung dữ liệu",
+        "Resume khi server hoặc API bị ngắt"
+      ],
+      "deliverable": "Agent có human approval và khả năng resume"
+    },
+    {
+      "n": 10,
+      "title": "Advanced RAG và đánh giá agent",
+      "goal": "Nâng cấp RAG và đo được nó tốt hơn bao nhiêu.",
+      "topics": [
+        "Chunking, embedding model",
+        "Dense retrieval, BM25, hybrid search",
+        "Reranking, metadata filtering",
+        "Query rewriting, multi-query",
+        "Context precision và recall",
+        "Faithfulness, answer relevance",
+        "Tracing và observability"
+      ],
+      "practice": [
+        "Kết hợp dense retrieval với BM25",
+        "Thêm reranker",
+        "Tạo bộ test tối thiểu 20 câu hỏi"
+      ],
+      "deliverable": "Pipeline RAG nâng cao có đánh giá chất lượng"
+    },
+    {
+      "n": 11,
+      "title": "Inference và tối ưu GPU",
+      "goal": "Tính được KV cache và chỉ ra bottleneck khi sinh token.",
+      "topics": [
+        "Prefill và decode",
+        "Temperature, top-k, top-p",
+        "TTFT, TPOT, throughput",
+        "KV cache và cách tính dung lượng",
+        "FlashAttention và PagedAttention",
+        "GPTQ, AWQ, GGUF"
+      ],
+      "practice": [
+        "Tính KV cache cho nhiều cấu hình",
+        "Ước lượng VRAM, so các mức precision"
+      ],
+      "deliverable": "Bảng tính KV cache và báo cáo so sánh quantization"
+    },
+    {
+      "n": 12,
+      "title": "Model serving với vLLM",
+      "goal": "Đưa model lên thành API và đo hiệu suất.",
+      "topics": [
+        "Inference server, API tương thích OpenAI",
+        "Request queue, continuous batching",
+        "Streaming",
+        "Scheduler và quản lý KV cache của vLLM",
+        "GPU memory utilization, max model length"
+      ],
+      "practice": [
+        "Chạy server và gọi bằng Python client",
+        "Viết script benchmark nhiều mức concurrency"
+      ],
+      "deliverable": "API inference, script benchmark và báo cáo VRAM"
+    },
+    {
+      "n": 13,
+      "title": "Kiến trúc và luồng chính",
+      "goal": "Agent nhận yêu cầu và tự tìm kiếm nhiều vòng.",
+      "topics": [
+        "Use case và yêu cầu hệ thống",
+        "Thiết kế LangGraph state",
+        "Planner",
+        "Research agent và web search tool",
+        "Giới hạn vòng lặp và tool call",
+        "Mock tool để test"
+      ],
+      "practice": [
+        "Vẽ architecture diagram",
+        "Dựng vòng lặp tìm kiếm có logging từng bước"
+      ],
+      "deliverable": "Sơ đồ kiến trúc và source code chạy được luồng chính"
+    },
+    {
+      "n": 14,
+      "title": "RAG, duyệt bởi người, đánh giá",
+      "goal": "Hoàn thiện MVP có thể demo.",
+      "topics": [
+        "Document/RAG agent, reranking",
+        "Evidence evaluator",
+        "Human approval, interrupt và resume",
+        "Xử lý lỗi API và retry",
+        "Test case, latency, token cost"
+      ],
+      "practice": [
+        "Demo câu hỏi nhiều vòng, PDF, nguồn mâu thuẫn",
+        "Ngắt workflow rồi resume",
+        "Viết README"
+      ],
+      "deliverable": "Research Agent có web search, RAG, human approval, citation và test"
+    }
+  ]
+}

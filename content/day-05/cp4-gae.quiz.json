@@ -1,0 +1,35 @@
+{
+  "questions": [
+    {
+      "type": "number",
+      "q": "V(s) = 6. Action B có return ước lượng là 3. Advantage của B bằng bao nhiêu?",
+      "answer": -3,
+      "tolerance": 0.01,
+      "explain": "A = Q − V = 3 − 6 = −3. Kém hơn kỳ vọng nên xác suất chọn B giảm."
+    },
+    {
+      "type": "number",
+      "q": "δ₁ = 2, δ₂ = −1, δ₃ = 3, với γ = 1 và λ = 0,5. Tính A₁.",
+      "answer": 2.25,
+      "tolerance": 0.01,
+      "explain": "A₁ = 2 + 0,5 × (−1) + 0,25 × 3 = 2 − 0,5 + 0,75 = 2,25."
+    },
+    {
+      "type": "choice",
+      "q": "Đặt λ = 0 thì advantage bằng gì?",
+      "options": [
+        "Tổng reward trừ V(sₜ), kiểu Monte Carlo",
+        "Chỉ δₜ, một bước TD",
+        "Luôn bằng 0",
+        "Điểm của Reward Model"
+      ],
+      "answer": 1,
+      "explain": "Mọi hệ số (γλ)ˡ với l ≥ 1 đều bằng 0 nên chỉ còn δₜ: variance thấp, nhưng bias cao nếu V sai."
+    },
+    {
+      "type": "essay",
+      "q": "Reward Model và Value model đều trả về một con số. Vì sao PPO cần cả hai?",
+      "sample": "Reward Model nhận câu trả lời đã hoàn chỉnh và chấm chất lượng, học từ sở thích của người. Value model nhận state ở từng vị trí và dự đoán tổng reward còn lại, học từ return trong lúc chạy RL. Reward cho biết kết quả tốt đến đâu, Value cho biết kỳ vọng là bao nhiêu; hiệu của chúng là advantage, giúp chia công cho từng token và giảm variance."
+    }
+  ]
+}

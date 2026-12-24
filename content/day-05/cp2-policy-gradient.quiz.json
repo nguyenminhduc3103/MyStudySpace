@@ -1,0 +1,35 @@
+{
+  "questions": [
+    {
+      "type": "number",
+      "q": "Ba câu trả lời có reward 2, 5, 8. Dùng trung bình làm baseline. Câu có reward 2 nhận tín hiệu (R − b) bằng bao nhiêu?",
+      "answer": -3,
+      "tolerance": 0.01,
+      "explain": "Baseline = (2 + 5 + 8) / 3 = 5, nên 2 − 5 = −3: câu này bị kéo xuống."
+    },
+    {
+      "type": "choice",
+      "q": "Không có baseline và mọi reward đều dương thì sao?",
+      "options": [
+        "Mọi câu đều bị đẩy lên, chỉ khác mức độ, tín hiệu rất nhiễu",
+        "Gradient luôn bằng 0",
+        "Câu kém bị giảm xác suất như bình thường",
+        "Model không sinh được văn bản"
+      ],
+      "answer": 0,
+      "explain": "Câu kém vẫn được đẩy lên, chỉ là ít hơn. Trừ baseline làm tín hiệu có cả dấu dương và âm."
+    },
+    {
+      "type": "choice",
+      "q": "Baseline ảnh hưởng thế nào tới ước lượng gradient?",
+      "options": [
+        "Giảm variance mà không thêm bias",
+        "Giảm bias nhưng tăng variance",
+        "Đổi hướng tối ưu",
+        "Không ảnh hưởng gì"
+      ],
+      "answer": 0,
+      "explain": "Baseline chỉ phụ thuộc state, không phụ thuộc action, nên kỳ vọng của gradient không đổi. Nó chỉ làm ước lượng bớt dao động."
+    }
+  ]
+}

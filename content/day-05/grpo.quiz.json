@@ -1,0 +1,35 @@
+{
+  "questions": [
+    {
+      "type": "choice",
+      "q": "GRPO lấy baseline từ đâu?",
+      "options": [
+        "Một Value model riêng",
+        "Điểm trung bình của nhóm câu trả lời cho cùng prompt",
+        "Reward của Reference Model",
+        "Không dùng baseline"
+      ],
+      "answer": 1,
+      "explain": "Nhờ vậy không cần giữ và train thêm một Value model."
+    },
+    {
+      "type": "number",
+      "q": "Nhóm 4 câu có reward 1, 1, 1, 0. Điểm trung bình (baseline) là bao nhiêu?",
+      "answer": 0.75,
+      "tolerance": 0.01,
+      "explain": "3 / 4 = 0,75. Câu đúng chỉ hơn baseline 0,25, câu sai kém 0,75."
+    },
+    {
+      "type": "choice",
+      "q": "Cả 6 câu trong nhóm đều đúng. Advantage là gì?",
+      "options": [
+        "Tất cả bằng +1",
+        "Tất cả bằng 0, prompt này không dạy được gì",
+        "Tất cả bằng −1",
+        "Bằng 6"
+      ],
+      "answer": 1,
+      "explain": "r − mean = 0 với mọi câu. Vì vậy cần prompt có độ khó vừa phải."
+    }
+  ]
+}
