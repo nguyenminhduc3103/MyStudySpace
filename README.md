@@ -10,6 +10,7 @@ Sổ tay tự học LLM và AI Engineering: bài ngắn, mô phỏng kéo thả,
 | Bài học | `content/day-05/<bài>.md` |
 | Câu hỏi, **đáp án** và lời giải thích | `content/day-05/<bài>.quiz.json` |
 | Mô phỏng tương tác | `assets/js/widgets.js` |
+| Bộ màu | `assets/css/palettes.css` |
 | Giao diện | `assets/css/` |
 | Tiến độ, điểm và câu tự luận của bạn | Trong trình duyệt (localStorage), không nằm trong repo. Nút tải xuống ở góc phải để sao lưu |
 

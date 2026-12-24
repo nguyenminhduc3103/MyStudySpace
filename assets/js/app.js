@@ -1,4 +1,4 @@
-import { $, esc, calm } from './lib/dom.js';
+import { $, $$, esc, calm } from './lib/dom.js';
 import { loadCourse } from './lib/content.js';
 import { initStore, wrongAnswers, exportData, importData } from './lib/store.js';
 import { transition, toggleTheme } from './lib/fx.js';
@@ -97,6 +97,17 @@ document.addEventListener('click', (e) => {
     document.getElementById(jump.dataset.jump)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' });
   }
 });
+
+const palettes = $$('#palette button');
+const markPalette = () => palettes.forEach((b) => b.setAttribute('aria-pressed', b.dataset.pal === (document.documentElement.dataset.pal || 'bien')));
+palettes.forEach((b) => {
+  b.onclick = () => transition(() => {
+    document.documentElement.dataset.pal = b.dataset.pal;
+    try { localStorage.setItem('mss-pal', b.dataset.pal); } catch { /* bỏ qua */ }
+    markPalette();
+  }, 'fade');
+});
+markPalette();
 
 $('#themeBtn').onclick = (e) => toggleTheme(e.currentTarget);
 
