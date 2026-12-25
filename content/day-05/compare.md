@@ -14,6 +14,23 @@ Tưởng tượng bạn đào tạo một đầu bếp mới:
 :::widget pipeline
 :::
 
+## Bên dưới, cả bốn làm cùng một việc
+
+Đều là chỉnh xác suất của token, chỉ khác **hệ số** nhân vào:
+
+$$\text{hướng chỉnh}=\sum_t w\cdot\nabla_\theta\log\pi_\theta(y_t\mid s_t)$$
+
+Phần $\nabla\log\pi$ nghĩa là "làm token này dễ xuất hiện hơn". Hệ số $w$ quyết định tăng hay giảm, mạnh hay nhẹ:
+
+| Phương pháp | Hệ số $w$ | Nói bằng lời |
+|---|---|---|
+| SFT | Luôn bằng 1 | Token mẫu nào cũng đáng học như nhau |
+| PPO | Advantage của từng token, có clip | Hơn kỳ vọng thì tăng, kém thì giảm, đủ xa thì dừng |
+| GRPO | Advantage chung của cả câu, có clip | Hơn trung bình nhóm thì tăng, kém thì giảm |
+| DPO | Dương với chosen, âm với rejected, yếu dần khi đã phân biệt rõ | Kéo hai câu ra xa nhau |
+
+Nhìn theo cách này, câu hỏi "chọn phương pháp nào" trở thành: **bạn lấy hệ số $w$ từ đâu ra một cách đáng tin nhất?** Từ câu mẫu, từ trọng tài, từ cặp so sánh, hay từ đáp án kiểm chứng được.
+
 ## Đặt cạnh nhau
 
 | Phương pháp | Dữ liệu cần | Học từ đâu | Tự viết câu mới khi train? |
@@ -47,6 +64,17 @@ PPO và GRPO là họ hàng gần: cùng học từ câu tự viết, cùng xét
 :::
 
 Với một GPU, con số này thường quyết định thay bạn. SFT, DPO với LoRA và GRPO trên model nhỏ là khả thi. PPO đủ bốn model thì khó.
+
+## Tham số nào cần để ý?
+
+| Phương pháp | Núm quan trọng | Điểm khởi đầu | Dấu hiệu vặn sai |
+|---|---|---|---|
+| SFT | Số lượt học | 1 đến 3 | Loss trên tập kiểm tra tăng lại |
+| PPO | ε, β, λ | ε = 0,2; λ = 0,95; β tùy thang điểm | KL tăng vọt, reward dao động mạnh |
+| DPO | β | 0,1 | Cả chosen lẫn rejected cùng tụt sâu |
+| GRPO | Số câu mỗi nhóm, độ khó đề | 8 câu, đề lúc đúng lúc sai | Phần lớn nhóm có advantage bằng 0 |
+
+Đây là điểm xuất phát để thử, không phải đáp án. Dữ liệu tốt thường quan trọng hơn vặn núm.
 
 ## Dù chọn cách nào
 

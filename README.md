@@ -49,10 +49,12 @@ Rồi mở <http://localhost:8000>. Mở thẳng file `index.html` sẽ không c
    :::widget gae
    :::
    ```
-   Cách viết phần kiến thức, khoảng 500 đến 800 từ:
+   Cách viết phần kiến thức, khoảng 800 đến 1300 từ, bài khó có thể tới 2000:
    - Đi từ **vấn đề** (vì sao cần cái này) tới **cách làm**, rồi **giới hạn** và khi nào dùng.
    - Mỗi bài có ít nhất một ví dụ đời thường, và một ví dụ số nếu bài có tính toán.
-   - Ít toán. Phép tính cần nhớ thì viết bằng chữ, ví dụ "điểm cuối = reward − β × KL". Công thức ký hiệu và code để trong `:::deep`.
+   - Công thức chính để ngay trong bài, không giấu. Sau mỗi công thức có **bảng ký hiệu** giải thích từng tham số, một câu đọc bằng lời và một ví dụ số.
+   - Luôn trả lời **vì sao**: vì sao có phần này, vì sao chọn cách này, bỏ đi thì hỏng ở đâu.
+   - Không lược bước lập luận, nhưng cũng không chứng minh dài. Code và chứng minh để trong `:::deep`.
    - Giải thích thuật ngữ ngay lần đầu dùng. Mọi câu trong quiz phải trả lời được từ phần kiến thức.
 3. Viết `content/day-06/agent-loop.quiz.json`. **Mỗi bài có đúng 8 câu: 5 trắc nghiệm trước, 3 tự luận sau.**
    ```json

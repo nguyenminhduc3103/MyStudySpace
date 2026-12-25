@@ -30,6 +30,33 @@ Nếu chỉ một câu đúng, trung bình là 0,25. Câu đúng vượt xa mặ
 :::widget grpo
 :::
 
+## Công thức và từng tham số
+
+$$A_i=\frac{r_i-\text{mean}(r)}{\text{std}(r)}$$
+
+$$\mathcal{L}=-\,\text{trung bình}\Big[\min\big(\rho A_i,\ \text{clip}(\rho,1-\epsilon,1+\epsilon)A_i\big)\Big]+\beta\,\text{KL}(\pi_\theta\,\|\,\pi_{\text{ref}})$$
+
+| Ký hiệu | Nghĩa |
+|---|---|
+| $r_i$ | Điểm của câu thứ $i$ trong nhóm |
+| mean(r) | Trung bình nhóm, đóng vai baseline thay cho Value model |
+| std(r) | Độ phân tán của điểm trong nhóm |
+| $A_i$ | Câu $i$ hơn hay kém mặt bằng, dùng chung cho mọi token của câu |
+| $\rho,\ \epsilon$ | Ratio và vùng an toàn, y như CP5 |
+| $\beta$ | Mức phạt khi đi xa bản gốc |
+
+Phần min và clip không có gì mới so với PPO. Cái mới chỉ là **cách lấy $A$**, và KL được cộng thẳng vào loss thay vì trừ vào điểm.
+
+**Vì sao trung bình nhóm thay được Value model?** Value model trả lời câu "với câu hỏi này, bình thường được mấy điểm?". Tám lần làm thử rồi lấy trung bình cũng trả lời đúng câu đó, bằng số liệu thật thay vì phỏng đoán. Điểm yếu là chỉ biết kỳ vọng của **cả câu**, không biết kỳ vọng ở từng vị trí.
+
+**Vì sao mọi token dùng chung một tín hiệu mà vẫn học được?** Đây đúng là điều ta chê ở CP2. Nhưng viết nhiều câu cho nhiều đề thì nhiễu tự bù trừ: token vô thưởng vô phạt xuất hiện ở cả câu đúng lẫn câu sai nên lực đẩy và kéo gần như hòa. Token thật sự có ích xuất hiện ở câu đúng nhiều hơn nên dần được đẩy lên.
+
+**Vì sao chia cho độ lệch chuẩn?** Để đề chấm thang 0 đến 1 và đề chấm thang 0 đến 10 cho tín hiệu cỡ ngang nhau. Mặt trái là nhóm có điểm gần như bằng nhau thì chênh lệch tí xíu cũng bị phóng to, nên một số biến thể sau này bỏ hẳn phép chia này.
+
+## Điểm thưởng thường gồm những gì?
+
+Thường là tổng của vài luật nhỏ. Ví dụ bài toán: đáp án đúng được 1 điểm, trình bày đúng định dạng được thêm 0,1. Phần phụ nên nhỏ hơn hẳn phần chính. Nếu định dạng cũng được 1 điểm, model sẽ học trình bày thật đẹp quanh một đáp án sai, vì như vậy dễ hơn nhiều.
+
 ## Vì sao độ khó quan trọng?
 
 Bấm cho cả nhóm cùng đúng, rồi cùng sai. Advantage đều bằng 0. Không ai hơn ai thì không có gì để học, công viết cả nhóm thành ra bỏ phí.
@@ -40,17 +67,18 @@ Nên chọn câu hỏi mà model **lúc đúng lúc sai**. Cho model hiện tạ
 
 Nhóm to thì trung bình đáng tin hơn và dễ có cả câu đúng lẫn câu sai để so. Đổi lại phải viết nhiều hơn cho mỗi câu hỏi, tức là chậm và tốn GPU hơn.
 
+| | PPO | GRPO |
+|---|---|---|
+| Kỳ vọng lấy từ | Value model đoán | Trung bình nhóm |
+| Tín hiệu | Riêng từng token | Chung cho cả câu |
+| Số câu mỗi prompt | Một là đủ | Phải nhiều |
+| Tốn ở đâu | Bộ nhớ, thêm một model phải train | Thời gian viết câu |
+
 ## Khi nào dùng?
 
 **Hợp** với việc kiểm tra đúng sai được bằng luật: toán có đáp án, code có unit test, output phải đúng định dạng.
 
 **Ít hợp** với việc theo gu như viết thơ hay tán gẫu, vì khó viết ra luật chấm. Vẫn có thể dùng Reward Model để chấm, nhưng khi đó reward hacking quay lại.
-
-:::deep Công thức, nếu bạn muốn xem
-$$A_i=\frac{r_i-\text{mean}(r)}{\text{std}(r)}$$
-
-$r_i$ là điểm của câu thứ $i$ trong nhóm. Mọi token của câu đó dùng chung $A_i$.
-:::
 
 :::deep Code PyTorch
 ```python

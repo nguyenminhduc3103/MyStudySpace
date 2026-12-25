@@ -40,6 +40,22 @@ Trước token: dự đoán 5. Sau token: nhận ngay 2 điểm và dự đoán 
 Một trường hợp khác: không nhận điểm nào, dự đoán tụt từ 0,7 xuống 0,4. δ = 0 + 0,4 − 0,7 = **−0,3**. Chưa có điểm nào bị trừ mà ta đã biết token đó không tốt.
 :::
 
+Viết thành công thức:
+
+$$\delta_t=r_t+\gamma V(s_{t+1})-V(s_t)$$
+
+| Ký hiệu | Nghĩa |
+|---|---|
+| $r_t$ | Điểm nhận ngay tại token t. Thường chỉ là phần phạt KL, riêng token cuối có thêm điểm Reward Model |
+| $V(s_t)$ | Dự đoán **trước** khi chọn token |
+| $V(s_{t+1})$ | Dự đoán **sau** khi chọn token |
+| $\gamma$ | Mức coi trọng điểm đến sau. Bằng 1 là coi như điểm nhận ngay |
+| $\delta_t$ | Độ bất ngờ của riêng token này |
+
+Ở token cuối, câu đã hết nên không còn dự đoán phía sau, $V(s_{t+1})=0$.
+
+**Vì sao phải trừ dự đoán cũ?** Nếu bạn vốn đang chờ 5 điểm rồi nhận đúng 5 điểm, token vừa rồi không làm gì hơn kỳ vọng. Phần đáng học là phần **thay đổi**. Đây chính là baseline của CP2, nhưng giờ mỗi vị trí có mốc riêng.
+
 ## GAE: nhìn xa hơn một bước
 
 Một token có thể trông bình thường lúc viết ra, nhưng mở đường cho đoạn sau rất hay. Chỉ nhìn δ ngay tại đó thì bỏ lỡ công của nó.
@@ -49,6 +65,24 @@ GAE cộng thêm các bất ngờ phía sau, nhưng **càng xa càng tính nhẹ
 :::example
 Ba bất ngờ liên tiếp là 1, 2 và 4, với λ = 0,5. Advantage của token đầu là 1 + 0,5 × 2 + 0,25 × 4 = **3**.
 :::
+
+Viết tổng quát, với λ là mức giảm dần do bạn chọn:
+
+$$A_t=\delta_t+(\gamma\lambda)\,\delta_{t+1}+(\gamma\lambda)^2\,\delta_{t+2}+\dots$$
+
+Tính từ cuối ngược lên thì gọn hơn, vì advantage của token sau đã gom sẵn mọi thứ phía sau nó: $A_t=\delta_t+\gamma\lambda A_{t+1}$.
+
+Thử trọn một câu ba token. Câu được 1 điểm ở cuối, Value model đoán lần lượt 0,4, 0,6 và 0,7, với γ = 1:
+
+| Token | Điểm | Dự đoán V | δ | A khi λ = 0 | A khi λ = 0,95 | A khi λ = 1 |
+|---|---|---|---|---|---|---|
+| 1 | 0 | 0,4 | 0,2 | 0,2 | 0,566 | 0,6 |
+| 2 | 0 | 0,6 | 0,1 | 0,1 | 0,385 | 0,4 |
+| 3 | 1 | 0,7 | 0,3 | 0,3 | 0,3 | 0,3 |
+
+Cột λ = 0,95 tính từ dưới lên: 0,3, rồi 0,1 + 0,95 × 0,3 = 0,385, rồi 0,2 + 0,95 × 0,385 = 0,566.
+
+Cột λ = 1 có một điều hay: 0,6 đúng bằng 1 − 0,4, tức **điểm thật trừ dự đoán ban đầu**. Các dự đoán ở giữa triệt tiêu hết. Vì vậy λ = 1 không bị dự đoán giữa chừng đánh lừa.
 
 Máy tính từ cuối câu ngược về đầu cho nhanh. Bấm nút chạy để xem từng bước:
 
@@ -63,13 +97,19 @@ Máy tính từ cuối câu ngược về đầu cho nhanh. Bấm nút chạy đ
 
 Còn một núm nữa là γ (gamma), mức coi nhẹ điểm đến muộn. Với câu trả lời của LLM thường để γ = 1, vì điểm cuối câu quan trọng dù đến sau.
 
-:::deep Công thức, nếu bạn muốn xem
-$$\delta_t=r_t+\gamma V(s_{t+1})-V(s_t)$$
+## Value model học thế nào?
 
-$$A_t=\delta_t+(\gamma\lambda)\,\delta_{t+1}+(\gamma\lambda)^2\,\delta_{t+2}+\dots$$
+Nó cũng phải được train, nếu không dự đoán sẽ lạc hậu khi policy giỏi lên. Cách học đơn giản: so dự đoán với tổng điểm ước lượng từ dữ liệu, lệch bao nhiêu phạt bấy nhiêu.
 
-Tính ngược từ cuối câu thì gọn hơn: $A_t=\delta_t+\gamma\lambda A_{t+1}$. Với một nước đi cụ thể, advantage cũng viết là $A=Q-V$: kết quả ước lượng của nước đi đó trừ đi kỳ vọng tại vị trí đó.
-:::
+$$G_t=A_t+V(s_t),\qquad \mathcal{L}_V=\big(V(s_t)-G_t\big)^2$$
+
+$G_t$ gọi là **return**, tức tổng điểm còn lại tính từ vị trí t. Ở bảng trên, token 1 có $G=0{,}566+0{,}4=0{,}966$, nên lần sau Value model sẽ đoán cao hơn 0,4 ở những chỗ tương tự.
+
+**Vì sao bình phương?** Lệch nhiều bị phạt nặng hơn hẳn lệch ít, và đoán dư hay đoán thiếu đều bị phạt như nhau.
+
+**Nếu đoán đúng hoàn hảo thì sao?** Khi kết quả luôn đúng như dự đoán, advantage gần 0 và policy gần như đứng yên. Điều đó hợp lý: không còn gì bất ngờ thì không còn gì để học.
+
+Với một nước đi cụ thể, advantage còn được viết là $A=Q-V$: kết quả ước lượng của nước đi đó ($Q$) trừ kỳ vọng tại vị trí đó ($V$). Cùng một ý, khác ký hiệu.
 
 :::deep Code PyTorch
 ```python

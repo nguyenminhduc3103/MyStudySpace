@@ -22,6 +22,28 @@ Lấy model SFT, bỏ phần đầu ra chọn từ, thay bằng một đầu ra 
 
 Mỗi mẫu dữ liệu có hai câu trả lời cho cùng một câu hỏi: câu được chọn (**chosen**) và câu bị loại (**rejected**). Luật rất đơn giản: chấm chosen cao hơn rejected thì phạt nhẹ, chấm ngược lại thì phạt nặng.
 
+## Công thức và từng tham số
+
+$$\mathcal{L}_{\text{RM}}=-\log\sigma(r_w-r_l)$$
+
+| Ký hiệu | Nghĩa |
+|---|---|
+| $r_w$ | Điểm model chấm cho câu chosen (w là winner, câu thắng) |
+| $r_l$ | Điểm cho câu rejected (l là loser, câu thua) |
+| $\sigma$ | Hàm sigmoid, đổi khoảng cách điểm thành xác suất từ 0 đến 1 |
+| $-\log$ | Đổi xác suất thành mức phạt, giống SFT |
+
+| $r_w-r_l$ | Xác suất chosen thắng | Loss | Ý nghĩa |
+|---|---|---|---|
+| −2 | 0,12 | 2,13 | Chấm ngược, phạt nặng |
+| 0 | 0,50 | 0,69 | Đoán mò |
+| 1 | 0,73 | 0,31 | Hơi nghiêng đúng |
+| 3 | 0,95 | 0,05 | Rất chắc, gần như hết phạt |
+
+**Vì sao cần sigmoid?** Dữ liệu chỉ nói "A thắng B", không nói thắng bao nhiêu điểm. Sigmoid nối hai thứ đó: khoảng cách điểm càng lớn thì model càng tin A thắng. Từ đó mới so được với lựa chọn của người.
+
+**Vì sao không bắt chosen phải hơn đúng 1 điểm?** Vì có cặp chênh nhau rất rõ, có cặp chỉ nhỉnh hơn một chút. Để model tự học khoảng cách thì hợp lý hơn. Loss cũng tự giảm lực khi cặp đó đã chấm đúng và chắc, dồn sức cho những cặp còn sai.
+
 :::widget rm-loss
 :::
 
@@ -31,6 +53,14 @@ Kéo thử để thấy: khi hai điểm bằng nhau, model đang đoán mò và
 
 Điểm của Reward Model không giống điểm thi. Cặp (1 và 0) với cặp (101 và 100) là **như nhau**, vì đều hơn nhau 1. Một câu được 5 điểm không nói lên điều gì cho tới khi bạn biết câu khác được bao nhiêu.
 
+Hệ quả là không nên so điểm của hai câu trả lời cho **hai câu hỏi khác nhau**. Model chỉ được học so trong cùng một câu hỏi. Điểm 3 ở câu hỏi này và điểm 5 ở câu hỏi kia không nói lên câu nào tốt hơn.
+
+## Làm sao biết Reward Model tốt?
+
+Để riêng một số cặp không cho nó học, rồi xem nó chọn giống người bao nhiêu phần trăm. Chọn bừa cũng đúng 50%. Đừng mong 100%, vì chính người chấm cũng thường xuyên không đồng ý với nhau, và nhãn mâu thuẫn thì không model nào học trọn được.
+
+Con số này chưa đủ. Nên thử thêm vài cặp bẫy: câu ngắn mà đúng so với câu dài mà sai, câu thẳng thắn so với câu nịnh. Nếu nó chọn sai ở đây, policy sẽ tìm ra và khai thác đúng chỗ đó.
+
 ## Cạm bẫy: reward hacking
 
 Reward Model chỉ là **bản mô phỏng gần đúng** gu của người. Bản mô phỏng nào cũng có lỗ hổng, và khi model bị ép phải lấy điểm cao, nó sẽ tìm ra lỗ hổng đó.
@@ -38,12 +68,6 @@ Reward Model chỉ là **bản mô phỏng gần đúng** gu của người. B�
 Ví dụ người chấm hay chọn câu dài vì trông kỹ lưỡng. Reward Model học được "dài là tốt". Kết quả là model viết lê thê, điểm vẫn tăng mà người đọc thì chán. Giống học sinh học tủ để qua bài thi chứ không hiểu bài.
 
 Cách giảm bớt: thêm dữ liệu trong đó câu ngắn mà đúng thắng câu dài lan man, thỉnh thoảng tự đọc output thay vì chỉ nhìn điểm, và giữ model không đi quá xa bản gốc. Cách cuối chính là KL penalty ở CP3.
-
-:::deep Công thức, nếu bạn muốn xem
-$$\mathcal{L}_{\text{RM}}=-\log\sigma(r_w-r_l)$$
-
-$r_w$ là điểm câu chosen, $r_l$ là điểm câu rejected. Hàm $\sigma$ đổi khoảng cách điểm thành xác suất chosen thắng. Ví dụ $r_w=1{,}2$ và $r_l=-0{,}3$ thì khoảng cách là $1{,}5$, xác suất thắng $0{,}818$, loss $0{,}201$.
-:::
 
 :::deep Code PyTorch
 ```python

@@ -39,7 +39,33 @@ Model 7B tốn khoảng 7 × 2 = 14 GB. PPO với 4 model cùng cỡ là 4 × 14
 :::widget vram
 :::
 
+**Vì sao model được train tốn hơn hẳn?** Model đóng băng chỉ cần trọng số. Model được train còn phải mang theo nhiều thứ:
+
+| Thứ cần giữ | Để làm gì | Với 7B, train toàn bộ |
+|---|---|---|
+| Trọng số | Chạy model | 14 GB |
+| Gradient | Biết chỉnh mỗi tham số theo hướng nào | 14 GB |
+| Trạng thái Adam | Nhớ đà và độ dao động của từng tham số, mỗi tham số 2 số FP32 | 56 GB |
+| Activation | Kết quả trung gian để tính gradient | Tùy batch và độ dài câu |
+
+Riêng ba dòng đầu đã là **84 GB cho một model**, mà PPO train tới hai. Vì vậy gần như ai có ít GPU cũng dùng **LoRA**: chỉ train một phần rất nhỏ tham số, nên gradient và trạng thái Adam nhỏ theo.
+
 Vừa trọng số chưa phải là chạy được. Nếu trọng số chiếm 24 GB trên card 32 GB, phần còn lại rất dễ bị optimizer, gradient và activation ăn hết.
+
+## Người ta giảm nhẹ PPO thế nào?
+
+- **LoRA cho policy:** tắt adapter là có lại bản gốc, khỏi giữ riêng reference.
+- **Policy và Value dùng chung thân:** chỉ thêm một đầu ra nhỏ để đoán điểm. Đỡ một model, đổi lại hai mục tiêu có thể kéo phần thân theo hai hướng.
+- **Reward Model nhỏ hơn hoặc lượng tử hóa:** nó chỉ cần chấm, không cần viết.
+- **Chuyển model tạm chưa dùng sang RAM:** đỡ VRAM nhưng chậm hơn.
+
+Mỗi cách bớt được một phần, nhưng cũng thêm một thứ để lo. Bản chất vẫn là bốn vai phải phối hợp.
+
+## Vì sao nhiều núm lại khó đến vậy?
+
+Trong SFT, loss giảm thường là dấu hiệu tốt. Trong PPO, **loss gần như không nói lên điều gì**, vì dữ liệu và mục tiêu đổi theo từng vòng. Reward tăng cũng chưa chắc tốt, có thể là hack. Bạn phải nhìn nhiều chỉ số cùng lúc rồi suy đoán.
+
+Các núm còn dính vào nhau. Tăng learning rate làm KL tăng, KL tăng làm reward bị trừ nhiều, và bạn tưởng β đang quá lớn. Vì vậy mỗi lần chỉ nên đổi một núm.
 
 ## Dấu hiệu nên để ý khi train
 

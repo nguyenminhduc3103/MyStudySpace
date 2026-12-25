@@ -29,12 +29,39 @@ Policy A có reward 10, KL 4. Policy B có reward 7, KL 0,5. Với β = 1: A đ�
 :::widget kl-reward
 :::
 
+## Công thức và từng tham số
+
+Dạng gọn ở trên là tính cho cả câu. Khi train, phần phạt được tính ở **từng token**:
+
+$$r_t=-\beta\,\log\frac{\pi_\theta(y_t\mid s_t)}{\pi_{\text{ref}}(y_t\mid s_t)}\;+\;\underbrace{r_\phi(x,y)}_{\text{chỉ ở token cuối}}$$
+
+| Ký hiệu | Nghĩa |
+|---|---|
+| $r_t$ | Điểm cuối cùng mà token t nhận được |
+| $\pi_\theta$ | Xác suất policy hiện tại gán cho token đó |
+| $\pi_{\text{ref}}$ | Xác suất model gốc đóng băng gán cho token đó |
+| $\log(\dots)$ | Bằng 0 khi hai bên như nhau, dương khi policy thích token này hơn bản gốc |
+| $\beta$ | Mỗi đơn vị khác biệt bị trừ bao nhiêu điểm |
+| $r_\phi(x,y)$ | Điểm Reward Model chấm cho cả câu |
+
+:::example
+Một token được policy gán 0,6, bản gốc gán 0,2. Tỉ lệ là 3, log của 3 khoảng 1,10. Với β = 0,1, token này bị trừ **0,11** điểm.
+
+Token khác được cả hai gán 0,5: tỉ lệ 1, log bằng 0, không bị trừ gì.
+:::
+
+**Vì sao phạt từng token mà không phạt một lần ở cuối?** Vì ta biết chính xác chỗ nào lệch. Token nào lệch token đó chịu, GAE ở CP4 sẽ dễ tìm đúng nơi cần sửa. Điểm của Reward Model thì không chia được như vậy vì nó chấm cả câu.
+
+**Có token được cộng điểm không?** Có. Policy thích một token **ít hơn** bản gốc thì log âm, trừ số âm thành cộng. Một token lẻ có thể như vậy, nhưng tính trung bình thì KL không bao giờ âm: khác bản gốc theo hướng nào rốt cuộc cũng bị trừ.
+
 ## β lớn hay nhỏ?
 
 - **β nhỏ:** dây lỏng. Model chạy theo Reward Model, tiến nhanh nhưng dễ hack điểm.
 - **β lớn:** dây căng. Model đứng sát bản gốc và học chậm.
 
 Chỗ hay nhầm: β lớn **không cấm** học hành vi mới. Nó chỉ đặt giá cao hơn. Với β = 5, mỗi đơn vị KL tốn 5 điểm, nên hành vi mới phải mang về nhiều hơn chừng đó thì mới đáng.
+
+**Chọn β thế nào?** Không có con số đúng cho mọi trường hợp, vì nó phụ thuộc thang điểm của Reward Model. Reward chạy từ 0 đến 1 mà β bằng 5 thì phần phạt át hết, còn reward chạy tới 100 thì β đó lại nhẹ. Cách thực tế là thử vài giá trị, nhìn KL và reward trong log: KL tăng mãi thì tăng β, reward đứng yên mà KL gần 0 thì giảm β.
 
 ## Vì sao mốc so sánh phải đứng yên?
 
@@ -43,12 +70,6 @@ Model gốc dùng để so, gọi là **reference**, luôn được đóng băng
 ## KL không chữa được tận gốc
 
 Lỗi vẫn nằm trong Reward Model. Nếu một mánh hack mang về nhiều điểm hơn tiền phạt KL, policy vẫn chọn nó. KL làm việc hack **đắt hơn**, chứ không làm nó biến mất.
-
-:::deep Công thức, nếu bạn muốn xem
-$$r_t=-\beta\,\log\frac{\pi_\theta(y_t\mid s_t)}{\pi_{\text{ref}}(y_t\mid s_t)}\;+\;\underbrace{r_\phi(x,y)}_{\text{chỉ ở token cuối}}$$
-
-Token nào cũng có phần phạt. Điểm của Reward Model chỉ cộng một lần, vào token cuối.
-:::
 
 :::deep Code PyTorch
 ```python
