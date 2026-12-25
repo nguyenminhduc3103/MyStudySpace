@@ -1,10 +1,11 @@
 {
   "questions": [
     {
+      "id": "0",
       "type": "choice",
       "q": "GRPO lấy baseline từ đâu?",
       "options": [
-        "Một Value model riêng",
+        "Một Value model riêng, được train song song với policy",
         "Điểm trung bình của nhóm câu trả lời cho cùng prompt",
         "Reward của Reference Model",
         "Không dùng baseline"
@@ -13,23 +14,74 @@
       "explain": "Nhờ vậy không cần giữ và train thêm một Value model."
     },
     {
-      "type": "number",
-      "q": "Nhóm 4 câu có reward 1, 1, 1, 0. Điểm trung bình (baseline) là bao nhiêu?",
-      "answer": 0.75,
-      "tolerance": 0.01,
-      "explain": "3 / 4 = 0,75. Câu đúng chỉ hơn baseline 0,25, câu sai kém 0,75."
-    },
-    {
+      "id": "2",
       "type": "choice",
       "q": "Cả 6 câu trong nhóm đều đúng. Advantage là gì?",
       "options": [
-        "Tất cả bằng +1",
+        "Tất cả bằng +1, cả nhóm được đẩy lên như nhau",
         "Tất cả bằng 0, prompt này không dạy được gì",
         "Tất cả bằng −1",
         "Bằng 6"
       ],
       "answer": 1,
       "explain": "r − mean = 0 với mọi câu. Vì vậy cần prompt có độ khó vừa phải."
+    },
+    {
+      "id": "3",
+      "type": "choice",
+      "q": "Nhóm 4 câu có reward 1, 1, 1, 0. Trước khi chia cho độ lệch chuẩn, câu sai lệch bao nhiêu so với baseline?",
+      "options": [
+        "−1",
+        "−0,75",
+        "−0,25",
+        "0"
+      ],
+      "answer": 1,
+      "explain": "Baseline = 3/4 = 0,75, nên 0 − 0,75 = −0,75. Câu đúng chỉ hơn baseline 0,25."
+    },
+    {
+      "id": "4",
+      "type": "choice",
+      "q": "So với PPO, GRPO tiết kiệm bộ nhớ chủ yếu nhờ đâu?",
+      "options": [
+        "Không cần policy",
+        "Không cần Value model",
+        "Không cần sinh văn bản",
+        "Dùng từ vựng nhỏ hơn"
+      ],
+      "answer": 1,
+      "explain": "Trung bình của nhóm thay cho dự đoán của Value model. Đổi lại phải sinh nhiều câu cho mỗi prompt."
+    },
+    {
+      "id": "5",
+      "type": "choice",
+      "q": "Bài toán nào hợp với GRPO nhất?",
+      "options": [
+        "Viết thơ hay theo gu riêng",
+        "Giải toán có đáp án số để đối chiếu",
+        "Dịch theo văn phong một tác giả",
+        "Trò chuyện cho vui"
+      ],
+      "answer": 1,
+      "explain": "Reward tính được bằng luật: đúng 1, sai 0. Các việc còn lại khó chấm tự động."
+    },
+    {
+      "id": "6",
+      "type": "essay",
+      "q": "Giải thích cách GRPO tính advantage bằng ví dụ một nhóm 4 câu với reward 1, 0, 0, 0.",
+      "sample": "Trung bình là 0,25, độ lệch chuẩn (chia cho n) khoảng 0,43. Câu đúng có advantage (1 − 0,25)/0,43 ≈ +1,73, ba câu sai mỗi câu (0 − 0,25)/0,43 ≈ −0,58. Câu đúng hiếm nên được đẩy lên mạnh."
+    },
+    {
+      "id": "7",
+      "type": "essay",
+      "q": "Vì sao prompt quá dễ hoặc quá khó đều vô ích với GRPO? Bạn sẽ chọn prompt thế nào?",
+      "sample": "Quá dễ thì cả nhóm đúng, quá khó thì cả nhóm sai; mọi reward bằng trung bình nên advantage bằng 0. Nên thử model hiện tại trước, giữ các prompt có tỉ lệ đúng ở khoảng giữa, và cập nhật lại khi model giỏi lên."
+    },
+    {
+      "id": "8",
+      "type": "essay",
+      "q": "Tăng số câu trong nhóm G thì được gì và mất gì?",
+      "sample": "Được: trung bình nhóm ổn định hơn nên advantage bớt nhiễu, và dễ có cả câu đúng lẫn câu sai. Mất: phải sinh nhiều câu hơn cho mỗi prompt nên chậm và tốn GPU hơn."
     }
   ]
 }

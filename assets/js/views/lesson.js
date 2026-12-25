@@ -1,12 +1,13 @@
 import { $, $$, esc, icon } from '../lib/dom.js';
 import { loadLesson, loadQuiz } from '../lib/content.js';
-import { lessonDone, setLesson } from '../lib/store.js';
+import { lessonDone, setLesson, pruneAnswers } from '../lib/store.js';
 import { renderLesson } from '../lib/markdown.js';
 import { mountWidgets } from '../widgets.js';
 import { mountQuiz } from '../quiz.js';
 
 export async function lessonView(course, lesson) {
   const [md, questions] = await Promise.all([loadLesson(lesson.id), loadQuiz(lesson.id)]);
+  pruneAnswers(lesson.id, questions);
   const day = course.days[lesson.day - 1];
   const i = day.lessons.indexOf(lesson);
   const prev = day.lessons[i - 1]; const next = day.lessons[i + 1];
@@ -59,7 +60,7 @@ export async function lessonView(course, lesson) {
       toc.onclick = () => toc.setAttribute('aria-expanded', $('#side', root).classList.toggle('open'));
 
       const stopQuiz = mountQuiz($('#quizbox', root), {
-        items: questions.map((q, index) => ({ lesson, index, q })),
+        items: questions.map((q) => ({ lesson, q })),
         next: next ? { href: `#/lesson/${next.id}`, text: 'Bài tiếp theo' } : { href: `#/day/${day.n}`, text: `Về ngày ${day.n}` },
         onPass: () => { if (!lessonDone(lesson.id)) setLesson(lesson.id, true); },
       });

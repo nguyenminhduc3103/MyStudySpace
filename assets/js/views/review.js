@@ -1,10 +1,14 @@
 import { $ } from '../lib/dom.js';
 import { loadQuiz } from '../lib/content.js';
-import { wrongAnswers } from '../lib/store.js';
+import { wrongAnswers, pruneAnswers } from '../lib/store.js';
 import { mountQuiz } from '../quiz.js';
 
 export async function reviewView() {
-  const items = (await Promise.all(wrongAnswers().map(async (w) => ({ ...w, q: (await loadQuiz(w.lesson.id))[w.index] })))).filter((x) => x.q);
+  const items = (await Promise.all(wrongAnswers().map(async ({ lesson, qid }) => {
+    const questions = await loadQuiz(lesson.id);
+    pruneAnswers(lesson.id, questions);
+    return { lesson, q: questions.find((q) => q.id === qid) };
+  }))).filter((x) => x.q);
   return {
     title: 'Ôn câu sai',
     html: `<div class="page narrow msg review"><h1>Ôn câu sai</h1>${items.length

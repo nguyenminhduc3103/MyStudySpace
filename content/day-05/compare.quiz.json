@@ -1,6 +1,7 @@
 {
   "questions": [
     {
+      "id": "0",
       "type": "choice",
       "q": "Bạn có bộ bài toán kèm đáp án số để kiểm tra tự động. Sau SFT nên thử gì?",
       "options": [
@@ -13,6 +14,7 @@
       "explain": "Reward đúng/sai tính được bằng luật, đúng thế mạnh của GRPO."
     },
     {
+      "id": "1",
       "type": "choice",
       "q": "Hai phương pháp nào **không** phải sinh câu mới trong lúc train?",
       "options": [
@@ -25,9 +27,61 @@
       "explain": "SFT và DPO học từ dữ liệu có sẵn, nên nhanh và ổn định hơn nhưng không khám phá được câu mới."
     },
     {
+      "id": "3",
+      "type": "choice",
+      "q": "Bạn chỉ có base model và một bộ câu hỏi kèm câu trả lời mẫu. Bước đầu tiên là gì?",
+      "options": [
+        "DPO",
+        "SFT",
+        "GRPO",
+        "PPO"
+      ],
+      "answer": 1,
+      "explain": "SFT luôn đi trước để model biết trả lời đúng định dạng, rồi mới tới alignment."
+    },
+    {
+      "id": "4",
+      "type": "choice",
+      "q": "Phương pháp nào phải giữ nhiều model nhất khi train?",
+      "options": [
+        "SFT",
+        "DPO",
+        "GRPO",
+        "PPO-RLHF"
+      ],
+      "answer": 3,
+      "explain": "PPO-RLHF giữ policy, reference, reward và value."
+    },
+    {
+      "id": "5",
+      "type": "choice",
+      "q": "Điểm chung của PPO và GRPO là gì?",
+      "options": [
+        "Đều cần một Value model để dự đoán kỳ vọng từng token",
+        "Đều học từ câu do chính policy sinh ra và dùng advantage",
+        "Đều chỉ dùng cặp chosen và rejected đã thu thập sẵn",
+        "Đều không cần reward"
+      ],
+      "answer": 1,
+      "explain": "Khác nhau ở cách lấy baseline: PPO dùng Value model, GRPO dùng trung bình nhóm."
+    },
+    {
+      "id": "2",
       "type": "essay",
       "q": "Giải thích cho một người bạn trong 4 câu: SFT, PPO, DPO và GRPO khác nhau ở tín hiệu học như thế nào?",
       "sample": "SFT học từ câu trả lời mẫu, token nào giống mẫu thì được khuyến khích. PPO học từ điểm của Reward Model, chia công cho từng token bằng advantage. DPO học thẳng từ cặp câu tốt và câu kém, không cần Reward Model. GRPO sinh một nhóm câu, câu nào hơn trung bình nhóm thì được đẩy lên."
+    },
+    {
+      "id": "6",
+      "type": "essay",
+      "q": "Bạn cần chatbot trả lời ngắn gọn hơn, có 3.000 cặp câu ngắn thắng câu dài. Mô tả các bước bạn sẽ làm.",
+      "sample": "Bắt đầu từ model đã SFT hoặc SFT nhẹ cho đúng định dạng. Chia cặp thành train và validation. Chạy DPO với LoRA, β khoảng 0,1. Theo dõi loss trên validation và đọc thử output để chắc model ngắn gọn mà không mất ý. So với bản trước khi train trên cùng bộ câu hỏi."
+    },
+    {
+      "id": "7",
+      "type": "essay",
+      "q": "Bạn cần model viết hàm Python vượt qua unit test. Chọn phương pháp nào và reward ra sao?",
+      "sample": "GRPO sau SFT. Reward chính là tỉ lệ hoặc việc vượt qua toàn bộ unit test khi chạy code trong sandbox, có thể cộng một ít điểm cho đúng định dạng. Mỗi đề sinh một nhóm lời giải, chọn đề có độ khó vừa phải. Cần test đủ chặt để model không lách bằng cách trả sẵn kết quả."
     }
   ]
 }

@@ -1,10 +1,11 @@
 {
   "questions": [
     {
+      "id": "0",
       "type": "choice",
       "q": "R1-Zero khác R1 ở điểm nào?",
       "options": [
-        "R1-Zero dùng PPO, R1 dùng DPO",
+        "R1-Zero dùng PPO với Reward Model, R1 dùng DPO với cặp so sánh",
         "R1-Zero chạy RL thẳng từ base model, R1 có SFT cold-start trước",
         "R1-Zero lớn hơn R1",
         "R1-Zero không có reward"
@@ -13,6 +14,7 @@
       "explain": "R1-Zero cho thấy RL thuần có thể sinh ra khả năng suy luận. R1 thêm cold-start để output dễ đọc hơn."
     },
     {
+      "id": "1",
       "type": "choice",
       "q": "Reward của R1-Zero gồm những gì?",
       "options": [
@@ -25,16 +27,61 @@
       "explain": "Cả hai đều kiểm tra được bằng luật, không cần Reward Model học từ người."
     },
     {
+      "id": "2",
       "type": "choice",
       "q": "Muốn một model nhỏ biết suy luận, cách nào thường hiệu quả hơn?",
       "options": [
-        "Tự chạy RL từ đầu",
+        "Tự chạy RL từ đầu trên chính model nhỏ đó",
         "SFT trên output của model lớn (distillation)",
         "Tăng temperature",
         "Bỏ hết prompt"
       ],
       "answer": 1,
       "explain": "Bài báo R1 cho thấy distill hiệu quả hơn tự chạy RL trên model nhỏ."
+    },
+    {
+      "id": "3",
+      "type": "choice",
+      "q": "Dữ liệu cold-start trong R1 dùng để làm gì?",
+      "options": [
+        "Thay thế hoàn toàn cho RL nên không cần reward nữa",
+        "Cho model một điểm xuất phát với chuỗi suy luận dễ đọc",
+        "Train Reward Model",
+        "Giảm số tham số của model"
+      ],
+      "answer": 1,
+      "explain": "Một lượng nhỏ mẫu suy luận dài, trình bày rõ giúp khắc phục output khó đọc của R1-Zero."
+    },
+    {
+      "id": "4",
+      "type": "choice",
+      "q": "Trong lúc train R1-Zero, độ dài chuỗi suy nghĩ thay đổi thế nào?",
+      "options": [
+        "Tăng dần dù không ai ra lệnh trực tiếp",
+        "Giảm dần về 0 vì câu ngắn được thưởng",
+        "Giữ nguyên vì bị khóa",
+        "Do người viết sẵn cho từng câu"
+      ],
+      "answer": 0,
+      "explain": "Nghĩ dài hơn giúp trả lời đúng nhiều hơn, nên RL khuyến khích hành vi đó."
+    },
+    {
+      "id": "5",
+      "type": "essay",
+      "q": "Vì sao reward theo luật (đúng đáp án, đúng định dạng) lại khó bị hack hơn Reward Model học từ người?",
+      "sample": "Luật kiểm tra thẳng kết quả: đáp án sai thì không có điểm, dù viết dài hay lịch sự. Reward Model chỉ là ước lượng gần đúng nên có lỗ hổng để khai thác. Tuy vậy luật vẫn có thể bị lách, ví dụ đoán trúng đáp án mà suy luận sai."
+    },
+    {
+      "id": "6",
+      "type": "essay",
+      "q": "So sánh R1-Zero và R1: mỗi model cho ta bài học gì?",
+      "sample": "R1-Zero chạy RL thẳng từ base model, cho thấy khả năng suy luận có thể tự hình thành từ RL và reward theo luật, nhưng output khó đọc và trộn ngôn ngữ. R1 thêm SFT cold-start và nhiều giai đoạn, cho thấy một ít dữ liệu tốt giúp model vừa giỏi vừa dễ dùng."
+    },
+    {
+      "id": "7",
+      "type": "essay",
+      "q": "Bạn chỉ có laptop GPU 4 GB và muốn một model nhỏ biết suy luận. Bạn sẽ đi đường nào? Vì sao?",
+      "sample": "Dùng distillation: lấy các lời giải có chuỗi suy luận từ model lớn, lọc câu đúng, rồi SFT một model nhỏ bằng QLoRA. Tự chạy RL cần sinh rất nhiều câu nên quá nặng, và bài báo R1 cho thấy với model nhỏ, distill hiệu quả hơn. Cũng có thể dùng luôn bản distill có sẵn."
     }
   ]
 }

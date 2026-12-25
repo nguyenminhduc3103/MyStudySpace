@@ -22,14 +22,16 @@ course.days.forEach((d, i) => {
     if (!existsSync(new URL(`content/${id}.quiz.json`, root))) { errors.push(`${id}.quiz.json: thiếu file`); continue; }
     const { questions } = JSON.parse(read(`content/${id}.quiz.json`));
     if (!questions?.length) errors.push(`${id}.quiz.json: chưa có câu hỏi`);
+    const kinds = (questions || []).map((q) => q.type).join();
+    if (kinds !== 'choice,choice,choice,choice,choice,essay,essay,essay') errors.push(`${id}.quiz.json: cần đúng 5 câu choice rồi 3 câu essay`);
+    if (new Set(questions?.map((q) => q.id)).size !== questions?.length) errors.push(`${id}.quiz.json: id câu hỏi bị trùng`);
     questions?.forEach((q, k) => {
       const at = `${id}.quiz.json câu ${k + 1}`; count += 1;
       if (!q.q) errors.push(`${at}: thiếu q`);
+      if (typeof q.id !== 'string' || !q.id) errors.push(`${at}: thiếu id (chuỗi)`);
       if (q.type === 'choice') {
         if (!(q.options?.length > 1) || !(q.answer in q.options)) errors.push(`${at}: answer phải là vị trí trong options, tính từ 0`);
-      } else if (q.type === 'number') {
-        if (typeof q.answer !== 'number') errors.push(`${at}: answer phải là số`);
-      } else if (q.type !== 'essay' || !q.sample) errors.push(`${at}: type phải là choice, number hoặc essay (essay cần sample)`);
+      } else if (q.type !== 'essay' || !q.sample) errors.push(`${at}: type phải là choice hoặc essay (essay cần sample)`);
       if (q.type !== 'essay' && !q.explain) errors.push(`${at}: thiếu explain`);
     });
   }

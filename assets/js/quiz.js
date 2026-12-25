@@ -23,12 +23,21 @@ function shuffle(n) {
 export function mountQuiz(box, { items, review = false, next, onPass }) {
   let cur = 0; let order; let picked = null;
   let dirty = false; // có câu trả lời mới chưa ghi vào lịch sử
-  let attemptId = review ? null : currentAttempt(items[0].lesson.id)?.id;
+  // Tiếp tục bản ghi cũ chỉ khi đề chưa đổi; đề đổi thì tính là một lần làm mới
+  const last = review ? null : currentAttempt(items[0].lesson.id);
+  let attemptId = last && last.items.length === items.length && last.items.every((x, i) => x.q === items[i].q.q) ? last.id : null;
   // Ở chế độ ôn, điểm cũ là điểm sai nên bắt đầu lại từ đầu
-  const now = items.map((it) => { const a = getAnswer(it.lesson.id, it.index); return review ? { value: '', score: null } : { value: a?.value ?? '', score: a?.score ?? null }; });
-  const save = (i) => { setAnswer(items[i].lesson.id, items[i].index, { ...now[i] }); };
+  const now = items.map((it) => { const a = getAnswer(it.lesson.id, it.q.id); return review ? { value: '', score: null } : { value: a?.value ?? '', score: a?.score ?? null }; });
+  const save = (i) => { setAnswer(items[i].lesson.id, items[i].q.id, { ...now[i] }); };
 
   const segs = () => `<div class="segs" role="img" aria-label="Câu ${Math.min(cur + 1, items.length)} trên ${items.length}">${items.map((_, i) => `<i class="${i === cur ? 'cur' : ''} ${now[i].score === 1 ? 'ok' : now[i].score != null ? 'no' : ''}"></i>`).join('')}</div>`;
+
+  // "Trắc nghiệm 2/5" hoặc "Tự luận 1/3"
+  const part = (it) => {
+    const essay = it.q.type === 'essay';
+    const same = items.filter((x) => (x.q.type === 'essay') === essay);
+    return `${essay ? 'Tự luận' : 'Trắc nghiệm'} ${same.indexOf(it) + 1}/${same.length}`;
+  };
 
   const feedback = (it, a) => {
     const ok = a.score === 1;
@@ -60,6 +69,7 @@ export function mountQuiz(box, { items, review = false, next, onPass }) {
         : '<div class="row"><button class="btn" data-act="reveal">Xem đáp án mẫu</button></div>')
       : (done ? `${feedback(it, a)}<div class="row">${nextBtn()}</div>` : `<div class="row"><button class="btn" data-act="check" ${picked == null && !a.value ? 'disabled' : ''}>Kiểm tra</button><span class="hint" role="status"></span></div>`);
     box.innerHTML = `<div class="qz ${anim ? 'in' : ''}">${segs()}
+      <p class="part">${part(it)}</p>
       ${review ? `<a class="from" href="#/lesson/${it.lesson.id}">${esc(it.lesson.title)}</a>` : ''}
       <p class="qq">${inline(q.q)}</p>${body}<div class="foot" aria-live="polite">${foot}</div></div>`;
   }

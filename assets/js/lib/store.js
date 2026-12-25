@@ -76,7 +76,7 @@ export function streak() {
   return n;
 }
 
-// Quiz: answers[i] = { value, score, at } với score 0..1; chưa có score nghĩa là mới viết nháp.
+// Quiz: answers[id câu hỏi] = { value, score, at } với score 0..1; chưa có score nghĩa là mới viết nháp.
 // reset = lúc bấm "Làm lại"; câu trả lời cũ hơn mốc này không được tính nữa.
 export const getAnswer = (id, i) => state.quiz[id]?.answers?.[i];
 export function setAnswer(id, i, { value, score }) {
@@ -85,13 +85,22 @@ export function setAnswer(id, i, { value, score }) {
   if (score != null) touch();
   save();
 }
+/** Đề đã đổi: bỏ câu trả lời của những câu không còn nữa. Lịch sử vẫn giữ nguyên. */
+export function pruneAnswers(id, questions) {
+  const ids = new Set(questions.map((q) => q.id));
+  const gone = Object.entries(state.quiz[id]?.answers || {}).filter(([k, a]) => !ids.has(k) && a.score != null);
+  if (!gone.length) return;
+  // Để lại dấu trống thay vì xóa, nếu không máy khác sẽ gộp câu cũ trở lại
+  gone.forEach(([k]) => { state.quiz[id].answers[k] = { value: '', score: null, at: Date.now() }; });
+  save();
+}
 export function resetQuiz(id) { state.quiz[id] = { reset: Date.now(), answers: {} }; save(); }
 
 /** Các câu đã trả lời chưa trọn điểm. */
 export function wrongAnswers() {
   return course.lessons.flatMap((l) => Object.entries(state.quiz[l.id]?.answers || {})
     .filter(([, a]) => a.score != null && a.score < 1)
-    .map(([i]) => ({ lesson: l, index: Number(i) })));
+    .map(([qid]) => ({ lesson: l, qid })));
 }
 export function answerStats() {
   const all = Object.values(state.quiz).flatMap((q) => Object.values(q.answers || {})).filter((a) => a.score != null);

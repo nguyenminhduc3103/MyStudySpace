@@ -1,20 +1,7 @@
 {
   "questions": [
     {
-      "type": "number",
-      "q": "V(s) = 6. Action B có return ước lượng là 3. Advantage của B bằng bao nhiêu?",
-      "answer": -3,
-      "tolerance": 0.01,
-      "explain": "A = Q − V = 3 − 6 = −3. Kém hơn kỳ vọng nên xác suất chọn B giảm."
-    },
-    {
-      "type": "number",
-      "q": "δ₁ = 2, δ₂ = −1, δ₃ = 3, với γ = 1 và λ = 0,5. Tính A₁.",
-      "answer": 2.25,
-      "tolerance": 0.01,
-      "explain": "A₁ = 2 + 0,5 × (−1) + 0,25 × 3 = 2 − 0,5 + 0,75 = 2,25."
-    },
-    {
+      "id": "2",
       "type": "choice",
       "q": "Đặt λ = 0 thì advantage bằng gì?",
       "options": [
@@ -27,9 +14,74 @@
       "explain": "Mọi hệ số (γλ)ˡ với l ≥ 1 đều bằng 0 nên chỉ còn δₜ: variance thấp, nhưng bias cao nếu V sai."
     },
     {
+      "id": "4",
+      "type": "choice",
+      "q": "V(s) = 6. Action A có return ước lượng 9, action B là 3. Advantage của A và B lần lượt là?",
+      "options": [
+        "+3 và −3",
+        "+9 và +3",
+        "+15 và +9",
+        "−3 và +3"
+      ],
+      "answer": 0,
+      "explain": "A = Q − V: 9 − 6 = +3 và 3 − 6 = −3. Xác suất chọn A tăng, chọn B giảm."
+    },
+    {
+      "id": "5",
+      "type": "choice",
+      "q": "δ₁ = 2, δ₂ = −1, δ₃ = 3, với γ = 1 và λ = 0,5. A₁ bằng bao nhiêu?",
+      "options": [
+        "1,75",
+        "2,25",
+        "3,00",
+        "4,00"
+      ],
+      "answer": 1,
+      "explain": "A₁ = 2 + 0,5 × (−1) + 0,25 × 3 = 2,25."
+    },
+    {
+      "id": "6",
+      "type": "choice",
+      "q": "r = 0, V(sₜ) = 0,7, V(sₜ₊₁) = 0,4, γ = 1. TD error nói lên điều gì?",
+      "options": [
+        "δ = −0,3: sau token này triển vọng xấu đi",
+        "δ = +0,3: sau token này triển vọng tốt lên",
+        "δ = 1,1: token này rất tốt",
+        "δ = 0 vì reward bằng 0"
+      ],
+      "answer": 0,
+      "explain": "δ = 0 + 0,4 − 0,7 = −0,3. Dù reward bằng 0, giá trị kỳ vọng tụt xuống nghĩa là vừa chọn một token không tốt."
+    },
+    {
+      "id": "7",
+      "type": "choice",
+      "q": "Value model được train để dự đoán cái gì?",
+      "options": [
+        "Token tiếp theo",
+        "Câu nào người dùng thích hơn trong hai câu trả lời",
+        "Tổng reward còn lại kỳ vọng từ vị trí hiện tại",
+        "Khoảng cách KL tới reference"
+      ],
+      "answer": 2,
+      "explain": "Nó học từ return thu được trong lúc chạy RL, không học trực tiếp từ sở thích của người."
+    },
+    {
+      "id": "3",
       "type": "essay",
       "q": "Reward Model và Value model đều trả về một con số. Vì sao PPO cần cả hai?",
       "sample": "Reward Model nhận câu trả lời đã hoàn chỉnh và chấm chất lượng, học từ sở thích của người. Value model nhận state ở từng vị trí và dự đoán tổng reward còn lại, học từ return trong lúc chạy RL. Reward cho biết kết quả tốt đến đâu, Value cho biết kỳ vọng là bao nhiêu; hiệu của chúng là advantage, giúp chia công cho từng token và giảm variance."
+    },
+    {
+      "id": "8",
+      "type": "essay",
+      "q": "Vì sao không thể chỉ dùng điểm cuối câu để cập nhật từng token? Advantage giải quyết việc này ra sao?",
+      "sample": "Điểm cuối câu chỉ nói cả câu tốt hay kém, không chỉ ra token nào có công hay có lỗi. Value model dự đoán kỳ vọng ở từng vị trí; advantage so kết quả với kỳ vọng đó. Nhờ vậy mỗi token có tín hiệu riêng: tốt hơn kỳ vọng thì tăng, kém hơn thì giảm."
+    },
+    {
+      "id": "9",
+      "type": "essay",
+      "q": "λ tăng từ 0 lên 1 thì bias và variance thay đổi thế nào? Vì sao λ = 1 không phải lúc nào cũng tốt nhất?",
+      "sample": "λ = 0 chỉ dùng δₜ nên variance thấp nhưng bias cao nếu V đoán sai. λ = 1 dùng toàn bộ reward phía sau nên bias thấp nhưng variance cao, tín hiệu nhiễu và train không ổn định. Vì vậy thường chọn ở giữa, khoảng 0,95."
     }
   ]
 }

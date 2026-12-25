@@ -1,18 +1,12 @@
 {
   "questions": [
     {
-      "type": "number",
-      "q": "Model 3B tham số ở BF16 (2 byte mỗi tham số). Trọng số của 4 model cùng cỡ tốn khoảng bao nhiêu GB?",
-      "answer": 24,
-      "tolerance": 0.5,
-      "explain": "3 × 2 = 6 GB mỗi model, nhân 4 là 24 GB, chưa tính optimizer và activation."
-    },
-    {
+      "id": "1",
       "type": "choice",
       "q": "Phần nào khiến mỗi bước PPO chậm nhất về bản chất?",
       "options": [
         "Phải sinh văn bản từng token trước khi tính loss",
-        "Phải đọc dataset từ ổ cứng",
+        "Phải đọc lại toàn bộ dataset từ ổ cứng ở mỗi bước",
         "Phải tính softmax",
         "Phải lưu checkpoint"
       ],
@@ -20,16 +14,74 @@
       "explain": "Sinh văn bản là tuần tự: token sau phải chờ token trước."
     },
     {
+      "id": "2",
       "type": "choice",
       "q": "Value model dự đoán sai thì hậu quả dây chuyền là gì?",
       "options": [
         "Chỉ làm log xấu đi",
         "Advantage sai, rồi policy học sai",
-        "Reward Model tự sửa lại",
+        "Reward Model tự sửa lại phần sai đó",
         "Không sao vì có clipping"
       ],
       "answer": 1,
       "explain": "Advantage được tính từ V. V sai thì hướng cập nhật của policy cũng sai theo."
+    },
+    {
+      "id": "3",
+      "type": "choice",
+      "q": "Model 3B tham số ở BF16 (2 byte mỗi tham số). Trọng số của 4 model cùng cỡ tốn khoảng bao nhiêu?",
+      "options": [
+        "6 GB",
+        "12 GB",
+        "24 GB",
+        "48 GB"
+      ],
+      "answer": 2,
+      "explain": "3 × 2 = 6 GB mỗi model, nhân 4 là 24 GB, chưa tính optimizer và activation."
+    },
+    {
+      "id": "4",
+      "type": "choice",
+      "q": "Trọng số 24 GB trên card 32 GB. Vì sao chạy PPO vẫn có thể hết bộ nhớ?",
+      "options": [
+        "Vì còn optimizer, gradient và activation của phần được train",
+        "Vì BF16 tự đổi thành FP32 khi train nên trọng số gấp đôi",
+        "Vì Reward Model lớn dần khi train",
+        "Vì card 32 GB chỉ dùng được một nửa"
+      ],
+      "answer": 0,
+      "explain": "Policy và Value được train nên cần thêm chỗ cho gradient, trạng thái optimizer và activation, cùng KV cache lúc sinh."
+    },
+    {
+      "id": "5",
+      "type": "choice",
+      "q": "DPO bỏ được những phần nào của PPO-RLHF?",
+      "options": [
+        "Reference Model, policy và các cặp chosen, rejected",
+        "Reward Model, Value model và bước sinh văn bản khi train",
+        "Chỉ bỏ Value model, còn lại giữ nguyên như PPO",
+        "Chỉ bỏ dữ liệu so sánh"
+      ],
+      "answer": 1,
+      "explain": "DPO vẫn cần reference làm mốc và vẫn cần các cặp so sánh."
+    },
+    {
+      "id": "6",
+      "type": "essay",
+      "q": "Kể ba điểm yếu của PPO-RLHF và cho biết điểm nào ảnh hưởng nhất nếu bạn chỉ có một GPU 32 GB.",
+      "sample": "Tốn bộ nhớ vì giữ 4 model, chậm vì phải sinh văn bản ở mỗi vòng, nhiều siêu tham số nhạy và dễ mất ổn định. Với một GPU 32 GB, bộ nhớ là rào cản đầu tiên: 4 model 7B ở BF16 đã cần khoảng 56 GB chỉ cho trọng số."
+    },
+    {
+      "id": "7",
+      "type": "essay",
+      "q": "Mô tả chuỗi hậu quả khi Value model dự đoán sai, và một dấu hiệu bạn có thể theo dõi khi train.",
+      "sample": "V sai làm TD error sai, advantage sai, rồi policy tăng nhầm xác suất token không tốt. Dữ liệu sinh ra kém đi khiến V càng khó học. Có thể theo dõi value loss không giảm hoặc tăng vọt, cùng với reward và KL dao động mạnh."
+    },
+    {
+      "id": "8",
+      "type": "essay",
+      "q": "Khi nào vẫn đáng dùng PPO dù nó nặng và khó chỉnh?",
+      "sample": "Khi cần model tự sinh câu mới và học từ phản hồi trên chính câu đó, có Reward Model tốt, và có đủ hạ tầng cùng người theo dõi quá trình train. Nếu chỉ có cặp so sánh sẵn và ít GPU thì DPO hợp lý hơn."
     }
   ]
 }

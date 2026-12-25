@@ -1,17 +1,11 @@
 {
   "questions": [
     {
-      "type": "number",
-      "q": "Reward 9, KL 3, β = 2. Objective bằng bao nhiêu?",
-      "answer": 3,
-      "tolerance": 0.01,
-      "explain": "9 − 2 × 3 = 3."
-    },
-    {
+      "id": "1",
       "type": "choice",
       "q": "Tăng β từ 0,1 lên 5 thì policy có xu hướng gì?",
       "options": [
-        "Bị cấm học hành vi mới hoàn toàn",
+        "Bị cấm học hành vi mới hoàn toàn, dù reward tăng bao nhiêu",
         "Đứng sát model gốc, chỉ đổi khi reward tăng thêm đủ bù 5 × KL",
         "Chạy theo Reward Model mạnh hơn",
         "Không đổi, vì β chỉ ảnh hưởng value model"
@@ -20,28 +14,74 @@
       "explain": "β lớn là phạt nặng chứ không phải cấm. Thay đổi nào có reward tăng thêm lớn hơn β·KL thì vẫn đáng."
     },
     {
+      "id": "2",
       "type": "choice",
       "q": "Vì sao Reference Model phải đóng băng?",
       "options": [
-        "Để tiết kiệm VRAM",
+        "Để tiết kiệm VRAM, đóng băng chỉ là mẹo tối ưu",
         "Để luôn đo độ lệch so với cùng một mốc gốc",
-        "Vì nó không có gradient",
+        "Vì nó không có gradient nên không thể train được",
         "Để tăng điểm reward"
       ],
       "answer": 1,
       "explain": "Nếu reference đi theo policy, KL chỉ đo từng bước nhỏ và policy có thể trôi rất xa mà penalty vẫn thấp."
     },
     {
+      "id": "3",
       "type": "choice",
       "q": "KL penalty chủ yếu ngăn điều gì?",
       "options": [
-        "Sinh văn bản quá chậm",
+        "Sinh văn bản quá chậm khi câu trả lời dài",
         "Reward hacking và mất khả năng ngôn ngữ ban đầu",
-        "Value model bị overfit",
+        "Value model bị overfit vào các prompt trong batch",
         "Từ vựng quá lớn"
       ],
       "answer": 1,
       "explain": "Không có mỏ neo, policy sẽ khai thác lỗ hổng của Reward Model."
+    },
+    {
+      "id": "4",
+      "type": "choice",
+      "q": "Reward 9, KL 3, β = 2. Objective bằng bao nhiêu?",
+      "options": [
+        "3",
+        "6",
+        "7",
+        "15"
+      ],
+      "answer": 0,
+      "explain": "9 − 2 × 3 = 3."
+    },
+    {
+      "id": "5",
+      "type": "choice",
+      "q": "Policy A: reward 10, KL 4. Policy B: reward 7, KL 0,5. Với β = 0,1, policy nào được ưu tiên?",
+      "options": [
+        "A, vì 9,6 lớn hơn 6,95",
+        "B, vì KL nhỏ hơn",
+        "Hai policy bằng nhau",
+        "Không so được vì KL khác nhau"
+      ],
+      "answer": 0,
+      "explain": "A: 10 − 0,4 = 9,6. B: 7 − 0,05 = 6,95. β nhỏ thì phần phạt không đáng kể, khác với β = 1 trong ví dụ của bài."
+    },
+    {
+      "id": "6",
+      "type": "essay",
+      "q": "Tăng β từ 0,1 lên 5 thì policy thay đổi thế nào? Nó còn học được hành vi mới không?",
+      "sample": "Policy bị giữ sát reference và học chậm hơn nhiều, vì mỗi đơn vị KL bị trừ 5 điểm. Nó vẫn học được hành vi mới, nhưng chỉ khi reward tăng thêm lớn hơn 5 × KL phải trả. β lớn là phạt nặng, không phải cấm."
+    },
+    {
+      "id": "7",
+      "type": "essay",
+      "q": "Nếu Reference Model cũng được cập nhật cùng policy thì chuyện gì xảy ra?",
+      "sample": "KL lúc đó chỉ đo độ lệch của từng bước nhỏ vì mốc luôn chạy theo. Mỗi bước nhìn đều ổn, nhưng cộng dồn thì policy có thể trôi rất xa model SFT gốc mà penalty vẫn thấp. Mỏ neo mất tác dụng."
+    },
+    {
+      "id": "8",
+      "type": "essay",
+      "q": "KL penalty cản reward hacking bằng cách nào? Vì sao nó không ngăn được hoàn toàn?",
+      "sample": "Hành vi hack thường khác xa cách nói của model gốc, nên KL lớn và bị trừ điểm. Nhưng nếu điểm hack được cao hơn β × KL thì policy vẫn chọn hack. KL chỉ làm việc đó đắt hơn, không sửa lỗi của Reward Model."
     }
   ]
 }

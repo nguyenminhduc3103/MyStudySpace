@@ -1,35 +1,87 @@
 {
   "questions": [
     {
+      "id": "0",
       "type": "choice",
       "q": "Vì sao DPO không cần Reward Model riêng?",
       "options": [
         "Vì dùng điểm do người chấm trực tiếp",
         "Vì reward viết được qua log(π/π_ref), còn Z(x) triệt tiêu khi lấy hiệu",
-        "Vì DPO chỉ là SFT trên câu chosen",
+        "Vì DPO chỉ là SFT trên câu chosen, câu rejected không ảnh hưởng gì đến loss",
         "Vì Value model thay cho nó"
       ],
       "answer": 1,
       "explain": "Nghiệm đóng của mục tiêu RLHF cho phép viết reward bằng chính policy."
     },
     {
-      "type": "number",
-      "q": "Lúc mới train DPO, π_θ = π_ref. Loss bằng bao nhiêu? (làm tròn 2 chữ số)",
-      "answer": 0.69,
-      "tolerance": 0.01,
-      "explain": "Cả hai log-ratio bằng 0, nên loss = −ln σ(0) = −ln 0,5 = 0,693."
+      "id": "4",
+      "type": "choice",
+      "q": "Lúc mới train DPO, π_θ = π_ref. Loss khoảng bao nhiêu?",
+      "options": [
+        "0",
+        "0,50",
+        "0,69",
+        "1,00"
+      ],
+      "answer": 2,
+      "explain": "Cả hai log-ratio bằng 0, nên loss = −ln σ(0) = −ln 0,5 ≈ 0,693."
     },
     {
-      "type": "number",
+      "id": "5",
+      "type": "choice",
       "q": "Log-ratio của chosen là +2, của rejected là −1, β = 0,1. Số đưa vào sigmoid bằng bao nhiêu?",
-      "answer": 0.3,
-      "tolerance": 0.001,
+      "options": [
+        "0,1",
+        "0,3",
+        "1,0",
+        "3,0"
+      ],
+      "answer": 1,
       "explain": "0,1 × (2 − (−1)) = 0,3."
     },
     {
+      "id": "6",
+      "type": "choice",
+      "q": "Mỗi mẫu dữ liệu của DPO gồm những gì?",
+      "options": [
+        "Prompt và một điểm số",
+        "Prompt, câu chosen và câu rejected",
+        "Prompt và nhiều câu do policy đang train sinh ra",
+        "Chỉ câu chosen"
+      ],
+      "answer": 1,
+      "explain": "Vì học trên cặp có sẵn nên DPO không cần sinh văn bản trong lúc train."
+    },
+    {
+      "id": "7",
+      "type": "choice",
+      "q": "Dùng LoRA để chạy DPO, lấy reference ở đâu để đỡ tốn bộ nhớ?",
+      "options": [
+        "Tải thêm một model khác họ nhưng nhỏ hơn",
+        "Dùng chính model đó khi tắt adapter",
+        "Dùng Reward Model thay thế",
+        "Bỏ hẳn reference"
+      ],
+      "answer": 1,
+      "explain": "Trọng số gốc không đổi khi train LoRA, nên tắt adapter là có lại model ban đầu."
+    },
+    {
+      "id": "3",
       "type": "essay",
       "q": "Bạn cần model trả lời theo phong cách công ty, có 5.000 cặp chosen/rejected và một GPU 32 GB. Chọn PPO, DPO hay GRPO? Vì sao?",
       "sample": "DPO hợp nhất: dữ liệu đã ở dạng cặp so sánh, chỉ cần policy và reference (dùng LoRA thì tắt adapter là có reference), ổn định và vừa một GPU. PPO cần 4 model và phải train Reward Model, quá nặng. GRPO cần reward kiểm chứng tự động, khó áp dụng cho “phong cách”. Nên SFT trước rồi DPO."
+    },
+    {
+      "id": "8",
+      "type": "essay",
+      "q": "Giải thích bằng lời: loss DPO giảm khi điều gì xảy ra với câu chosen và câu rejected?",
+      "sample": "Loss giảm khi policy tăng xác suất câu chosen nhiều hơn câu rejected, tính so với reference. Điều quan trọng là khoảng cách giữa hai log-ratio. Vì vậy loss vẫn có thể giảm khi cả hai câu đều giảm xác suất, miễn là rejected giảm nhanh hơn."
+    },
+    {
+      "id": "9",
+      "type": "essay",
+      "q": "Vì sao DPO không hợp với bài toán cần thử nhiều lời giải như toán hay code?",
+      "sample": "DPO học offline từ các cặp có sẵn, không để model tự sinh lời giải mới rồi nhận phản hồi. Với toán hay code, đáp án kiểm tra được tự động, nên cho model thử nhiều cách và thưởng cách đúng như GRPO sẽ tận dụng tín hiệu tốt hơn."
     }
   ]
 }

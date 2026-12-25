@@ -175,3 +175,4 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 .att-t b,.att-t small{display:block;line-height:1.4}.att-t small{color:var(--mut);font-weight:400;font-size:14px}
 .att-l{list-style:none;margin:0;padding:0;display:grid;gap:16px}.att-l li{display:flex;gap:12px}.att-l .ok>.i{color:var(--ok)}.att-l .no>.i{color:var(--bad)}
 .att-l b{line-height:1.45;display:block}.att-l p{font-size:15px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}.att-l p span{color:var(--mut)}
+.part{font-size:14px;color:var(--mut);margin-bottom:-12px}

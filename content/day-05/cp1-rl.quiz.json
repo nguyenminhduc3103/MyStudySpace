@@ -1,6 +1,7 @@
 {
   "questions": [
     {
+      "id": "0",
       "type": "choice",
       "q": "Trong RLHF, một **action** là gì?",
       "options": [
@@ -13,6 +14,7 @@
       "explain": "Mỗi bước policy chọn một token trong từ vựng. Cả câu trả lời là một episode."
     },
     {
+      "id": "1",
       "type": "choice",
       "q": "Trong 4 model của PPO-RLHF, những model nào được train?",
       "options": [
@@ -25,16 +27,61 @@
       "explain": "Reference và Reward bị đóng băng. Policy học sinh câu tốt hơn, Value học dự đoán return."
     },
     {
+      "id": "2",
       "type": "choice",
       "q": "Lợi thế của việc học on-policy là gì?",
       "options": [
-        "Không cần sinh văn bản",
+        "Không cần sinh văn bản nên mỗi bước train nhanh hơn nhiều",
         "Model học từ chính câu nó sinh ra nên sửa được lỗi của nó",
-        "Không cần reward",
+        "Không cần reward vì đã có câu trả lời mẫu",
         "Chạy được trên CPU"
       ],
       "answer": 1,
       "explain": "SFT chỉ thấy câu của người. RL cho model thấy hậu quả của chính lựa chọn của nó."
+    },
+    {
+      "id": "3",
+      "type": "choice",
+      "q": "Trong RLHF, **state** tại bước t là gì?",
+      "options": [
+        "Trọng số hiện tại của model",
+        "Prompt cộng các token đã sinh ra",
+        "Điểm của Reward Model",
+        "Token sắp được chọn"
+      ],
+      "answer": 1,
+      "explain": "State là những gì policy nhìn thấy trước khi chọn token tiếp theo."
+    },
+    {
+      "id": "4",
+      "type": "choice",
+      "q": "Điểm của Reward Model xuất hiện ở đâu trong một câu trả lời?",
+      "options": [
+        "Ở mọi token, mỗi token một điểm như nhau",
+        "Ở token đầu tiên, trước khi sinh câu",
+        "Chỉ ở token cuối, vì nó chấm cả câu",
+        "Ở giữa câu"
+      ],
+      "answer": 2,
+      "explain": "Đây là reward thưa. KL penalty thì có ở mọi token, còn điểm chất lượng chỉ có khi câu đã xong."
+    },
+    {
+      "id": "5",
+      "type": "essay",
+      "q": "Ghép từng khái niệm state, action, policy, episode và reward với thứ tương ứng khi một LLM trả lời câu hỏi.",
+      "sample": "State: prompt cộng các token đã sinh. Action: token tiếp theo được chọn. Policy: chính LLM, tức phân phối xác suất trên từ vựng. Episode: một lần sinh trọn câu trả lời. Reward: điểm Reward Model ở token cuối, cộng KL penalty ở mỗi token."
+    },
+    {
+      "id": "6",
+      "type": "essay",
+      "q": "Vì sao không thể dùng điểm của Reward Model làm nhãn để train tiếp kiểu SFT?",
+      "sample": "SFT cần biết token đúng tại từng vị trí. Reward Model chỉ cho một con số cho cả câu, không nói token nào đúng hay sai. Vì vậy phải dùng RL: dùng điểm số để tăng hoặc giảm xác suất các token đã chọn."
+    },
+    {
+      "id": "7",
+      "type": "essay",
+      "q": "Trong bốn model của PPO-RLHF, model nào đóng băng, model nào được train? Giải thích lý do cho từng model.",
+      "sample": "Policy được train vì nó là thứ ta muốn cải thiện. Value được train vì nó phải đoán đúng kỳ vọng của policy đang thay đổi. Reference đóng băng để làm mốc cố định khi tính KL. Reward đóng băng để thước đo không thay đổi trong lúc tối ưu."
     }
   ]
 }

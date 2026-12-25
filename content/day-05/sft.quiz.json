@@ -1,6 +1,7 @@
 {
   "questions": [
     {
+      "id": "0",
       "type": "choice",
       "q": "Vì sao token của prompt có nhãn `-100` trong SFT?",
       "options": [
@@ -13,23 +14,74 @@
       "explain": "`-100` là `ignore_index` của cross-entropy. Model vẫn nhìn thấy prompt qua attention, nhưng không bị phạt khi đoán sai token của prompt."
     },
     {
-      "type": "number",
-      "q": "Model gán xác suất 0,5 cho token đúng. Loss của token đó là bao nhiêu? (làm tròn 2 chữ số)",
-      "answer": 0.69,
-      "tolerance": 0.01,
-      "explain": "Loss = −ln(0,5) = 0,693."
-    },
-    {
+      "id": "2",
       "type": "choice",
       "q": "SFT **không** dạy được điều gì?",
       "options": [
-        "Trả lời đúng định dạng của một trợ lý",
+        "Trả lời đúng định dạng và vai trò của một trợ lý",
         "Dừng lại khi đã trả lời xong",
         "Phân biệt câu nào tốt hơn trong hai câu đều đúng",
         "Bắt chước phong cách của dữ liệu mẫu"
       ],
       "answer": 2,
       "explain": "SFT chỉ thấy một câu mẫu cho mỗi prompt nên không có khái niệm “tốt hơn”. Đó là việc của preference data và reward."
+    },
+    {
+      "id": "3",
+      "type": "choice",
+      "q": "Model gán xác suất 0,5 cho token đúng. Loss của token đó khoảng bao nhiêu?",
+      "options": [
+        "0,30",
+        "0,50",
+        "0,69",
+        "1,00"
+      ],
+      "answer": 2,
+      "explain": "Loss = −ln(0,5) ≈ 0,693."
+    },
+    {
+      "id": "4",
+      "type": "choice",
+      "q": "Base model chưa qua SFT, hỏi “Thủ đô của Pháp là gì?”. Nó dễ làm gì nhất?",
+      "options": [
+        "Từ chối trả lời",
+        "Viết tiếp như một đoạn văn bản trên mạng, có khi thêm vài câu hỏi khác",
+        "Trả lời đúng, ngắn gọn rồi dừng lại như một trợ lý đã được huấn luyện",
+        "Báo lỗi vì prompt không có nhãn"
+      ],
+      "answer": 1,
+      "explain": "Pre-training chỉ dạy đoán token tiếp theo của văn bản, chưa dạy vai trò người trả lời."
+    },
+    {
+      "id": "5",
+      "type": "choice",
+      "q": "Trong code, vì sao phải lệch logits và labels đi một vị trí?",
+      "options": [
+        "Để bỏ token đầu tiên cho nhẹ",
+        "Vì logits tại vị trí t dự đoán token t + 1",
+        "Vì prompt dài hơn response",
+        "Để tránh chia cho 0 khi tính trung bình"
+      ],
+      "answer": 1,
+      "explain": "Đầu ra ở vị trí t là phân phối cho token kế tiếp, nên nhãn đúng của nó nằm ở vị trí t + 1."
+    },
+    {
+      "id": "6",
+      "type": "essay",
+      "q": "Giải thích loss masking bằng lời của bạn: token nào được tính loss, token nào không, và vì sao?",
+      "sample": "Chỉ token thuộc response được tính loss. Token của prompt có nhãn −100 nên bị bỏ qua. Lý do: ta muốn model học cách trả lời, không phải học cách viết ra câu hỏi. Model vẫn đọc prompt qua attention để biết cần trả lời gì."
+    },
+    {
+      "id": "7",
+      "type": "essay",
+      "q": "Vì sao vài nghìn mẫu sạch thường tốt hơn hàng trăm nghìn mẫu bẩn khi SFT?",
+      "sample": "SFT là bắt chước, nên mẫu sai hoặc lộn xộn cũng được học theo y như mẫu tốt. Kiến thức nền đã có từ pre-training; SFT chủ yếu dạy định dạng và cách trả lời, việc này không cần quá nhiều mẫu nhưng cần mẫu nhất quán và đúng."
+    },
+    {
+      "id": "8",
+      "type": "essay",
+      "q": "SFT dừng lại ở đâu? Nêu hai giới hạn khiến người ta cần thêm bước như RLHF hoặc DPO.",
+      "sample": "Một, SFT chỉ thấy một câu mẫu cho mỗi prompt nên không biết câu nào tốt hơn câu nào. Hai, nó chỉ học từ câu của người khác, không thấy và không sửa được lỗi trong câu do chính nó sinh ra. Preference data và reward bổ sung đúng hai tín hiệu này."
     }
   ]
 }

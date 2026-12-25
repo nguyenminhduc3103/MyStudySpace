@@ -1,10 +1,11 @@
 {
   "questions": [
     {
+      "id": "0",
       "type": "choice",
       "q": "A > 0, ρ = 1,4, ε = 0,2. Gradient của token này thế nào?",
       "options": [
-        "Lớn hơn bình thường 1,4 lần",
+        "Lớn hơn bình thường 1,4 lần, vì ρ nhân thẳng vào A",
         "Bằng 0, vì objective đã bị chặn ở 1,2A",
         "Đổi dấu",
         "Token bị xóa khỏi batch"
@@ -13,18 +14,12 @@
       "explain": "min(1,4A; 1,2A) = 1,2A là hằng số theo θ, nên không đẩy xác suất lên thêm."
     },
     {
-      "type": "number",
-      "q": "A = −2, ρ = 1,5, ε = 0,2. Giá trị của L^CLIP là bao nhiêu?",
-      "answer": -3,
-      "tolerance": 0.01,
-      "explain": "min(1,5 × −2; 1,2 × −2) = min(−3; −2,4) = −3. Không bị chặn, token xấu vẫn bị phạt đủ."
-    },
-    {
+      "id": "2",
       "type": "choice",
       "q": "KL penalty và clipping khác nhau ở đâu?",
       "options": [
         "KL so với model gốc đóng băng, clipping so với policy vừa sinh batch",
-        "KL so với policy vừa sinh batch, clipping so với model gốc",
+        "KL so với policy vừa sinh batch, clipping so với model gốc đóng băng",
         "Cả hai đều so với Reward Model",
         "Không khác, chỉ là hai tên gọi"
       ],
@@ -32,9 +27,61 @@
       "explain": "KL là mỏ neo toàn cục, chặn độ lệch tổng cộng. Clipping giới hạn độ lớn của từng lần cập nhật."
     },
     {
+      "id": "4",
+      "type": "choice",
+      "q": "A = −2, ρ = 1,5, ε = 0,2. L^CLIP bằng bao nhiêu?",
+      "options": [
+        "−3,0",
+        "−2,4",
+        "−2,0",
+        "−1,6"
+      ],
+      "answer": 0,
+      "explain": "min(1,5 × −2; 1,2 × −2) = min(−3; −2,4) = −3. Không bị chặn, token xấu vẫn bị phạt đủ."
+    },
+    {
+      "id": "5",
+      "type": "choice",
+      "q": "Ratio ρ = 1 nghĩa là gì?",
+      "options": [
+        "Token này chắc chắn được chọn ở cả hai policy",
+        "Policy mới và policy cũ cho token này cùng xác suất",
+        "Advantage của token này bằng 0 nên không cập nhật",
+        "Gradient đã bị chặn"
+      ],
+      "answer": 1,
+      "explain": "ρ là tỉ số xác suất mới chia cũ. Lúc vừa bắt đầu cập nhật trên một batch, mọi ρ đều bằng 1."
+    },
+    {
+      "id": "6",
+      "type": "choice",
+      "q": "Vì sao PPO muốn cập nhật nhiều lần trên cùng một batch?",
+      "options": [
+        "Vì sinh dữ liệu mới rất tốn thời gian",
+        "Vì Reward Model chỉ chấm được một lần",
+        "Vì KL penalty yêu cầu như vậy",
+        "Vì batch cũ chính xác hơn batch mới"
+      ],
+      "answer": 0,
+      "explain": "Sinh văn bản là phần đắt nhất. Dùng lại batch tiết kiệm thời gian, còn clipping giữ cho việc dùng lại an toàn."
+    },
+    {
+      "id": "3",
       "type": "essay",
       "q": "Vì sao PPO dùng min(ρA, clip(ρ)A) thay vì chỉ clip(ρ)A?",
       "sample": "Lấy min tạo một cận dưới bi quan. Khi cập nhật có lợi và đã đi đủ xa thì phần lợi bị chặn. Khi cập nhật có hại, ví dụ A < 0 mà ρ > 1 + ε, min chọn bản không clip nên vẫn phạt đầy đủ và sửa được sai. Chỉ dùng clip(ρ)A thì gradient bằng 0 cả trong những trường hợp cần sửa."
+    },
+    {
+      "id": "7",
+      "type": "essay",
+      "q": "KL penalty và clipping khác nhau thế nào về đối tượng so sánh và thứ được kiểm soát?",
+      "sample": "KL penalty so policy hiện tại với model SFT gốc đã đóng băng, kiểm soát độ lệch tổng cộng trong cả quá trình train. Clipping so policy mới với policy vừa sinh ra batch, kiểm soát độ lớn của mỗi lần cập nhật. Một cái là mỏ neo toàn cục, một cái là giới hạn bước đi."
+    },
+    {
+      "id": "8",
+      "type": "essay",
+      "q": "ε quá nhỏ hoặc quá lớn thì gây ra vấn đề gì?",
+      "sample": "ε quá nhỏ: gần như mọi cập nhật bị chặn sớm, học rất chậm và phí dữ liệu. ε quá lớn: policy có thể đi xa khỏi policy đã sinh ra batch, advantage không còn đúng và training dễ mất ổn định. 0,2 là điểm khởi đầu phổ biến."
     }
   ]
 }

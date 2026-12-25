@@ -1,6 +1,7 @@
 {
   "questions": [
     {
+      "id": "0",
       "type": "choice",
       "q": "Reward Model kiểu so sánh cặp được train bằng loss nào?",
       "options": [
@@ -13,6 +14,7 @@
       "explain": "Người chỉ cho biết câu nào hơn. Loss này tối đa hóa xác suất câu chosen thắng và chỉ phụ thuộc hiệu điểm."
     },
     {
+      "id": "1",
       "type": "choice",
       "q": "Cộng 100 vào điểm của mọi câu trả lời thì loss của Reward Model thay đổi thế nào?",
       "options": [
@@ -25,9 +27,61 @@
       "explain": "Loss chỉ phụ thuộc r_w − r_l, hằng số cộng thêm bị triệt tiêu."
     },
     {
+      "id": "3",
+      "type": "choice",
+      "q": "Hai câu có điểm bằng nhau, r_w = r_l = 2. Loss của Reward Model khoảng bao nhiêu?",
+      "options": [
+        "0",
+        "0,69",
+        "1",
+        "2"
+      ],
+      "answer": 1,
+      "explain": "Hiệu bằng 0, σ(0) = 0,5, nên loss = −ln(0,5) ≈ 0,693: model đang đoán mò."
+    },
+    {
+      "id": "4",
+      "type": "choice",
+      "q": "Vì sao thu thập dữ liệu dạng so sánh thay vì cho người chấm điểm từ 1 đến 10?",
+      "options": [
+        "So sánh hai câu dễ và nhất quán hơn giữa nhiều người chấm",
+        "Điểm số chiếm nhiều bộ nhớ hơn",
+        "Model ngôn ngữ không đọc được điểm số do người chấm",
+        "So sánh thì không cần người"
+      ],
+      "answer": 0,
+      "explain": "Mỗi người có thang điểm riêng, nhưng thường dễ đồng ý câu nào hay hơn trong hai câu."
+    },
+    {
+      "id": "5",
+      "type": "choice",
+      "q": "Reward Model thường được dựng từ model SFT bằng cách nào?",
+      "options": [
+        "Tăng gấp đôi từ vựng",
+        "Thay đầu ra từ vựng bằng một đầu ra là một con số",
+        "Bỏ hết các lớp attention",
+        "Giữ nguyên model, chỉ đổi prompt để nó tự chấm điểm"
+      ],
+      "answer": 1,
+      "explain": "Phần thân vẫn hiểu ngôn ngữ như cũ, chỉ đầu ra đổi thành một điểm số cho cả câu."
+    },
+    {
+      "id": "2",
       "type": "essay",
       "q": "Reward Model chấm rất cao những câu trả lời dài. Tối ưu reward liên tục thì chuyện gì xảy ra, và vì sao model lại kém hữu ích đi dù điểm tăng?",
       "sample": "Policy học được rằng cứ viết dài là được điểm, nên kéo dài và lặp ý. Reward Model chỉ là thước đo gần đúng của sở thích người; tối ưu quá mức thì điểm số lệch khỏi mục tiêu thật. Đây là reward hacking, và KL penalty giúp hạn chế nó."
+    },
+    {
+      "id": "6",
+      "type": "essay",
+      "q": "Vì sao chỉ hiệu r_w − r_l là quan trọng, còn giá trị tuyệt đối của điểm thì không? Cho một ví dụ số.",
+      "sample": "Loss là −log σ(r_w − r_l) nên chỉ phụ thuộc hiệu. Ví dụ cặp điểm (1; 0) và cặp (101; 100) đều có hiệu 1 nên loss như nhau, 0,313. Vì vậy điểm của một câu đứng một mình không có nghĩa, chỉ có nghĩa khi so với câu khác."
+    },
+    {
+      "id": "7",
+      "type": "essay",
+      "q": "Bạn train Reward Model cho chatbot chăm sóc khách hàng. Kể một kiểu reward hacking có thể xảy ra và một cách giảm bớt.",
+      "sample": "Ví dụ: người chấm hay chọn câu lịch sự, nên model xin lỗi dài dòng mà không giải quyết vấn đề. Cách giảm: thêm cặp dữ liệu trong đó câu ngắn, đúng việc thắng câu xin lỗi suông; dùng KL penalty để policy không đi quá xa; đọc mẫu output định kỳ thay vì chỉ nhìn điểm."
     }
   ]
 }

@@ -1,25 +1,20 @@
 {
   "questions": [
     {
-      "type": "number",
-      "q": "Ba câu trả lời có reward 2, 5, 8. Dùng trung bình làm baseline. Câu có reward 2 nhận tín hiệu (R − b) bằng bao nhiêu?",
-      "answer": -3,
-      "tolerance": 0.01,
-      "explain": "Baseline = (2 + 5 + 8) / 3 = 5, nên 2 − 5 = −3: câu này bị kéo xuống."
-    },
-    {
+      "id": "1",
       "type": "choice",
       "q": "Không có baseline và mọi reward đều dương thì sao?",
       "options": [
         "Mọi câu đều bị đẩy lên, chỉ khác mức độ, tín hiệu rất nhiễu",
         "Gradient luôn bằng 0",
-        "Câu kém bị giảm xác suất như bình thường",
+        "Câu kém vẫn bị giảm xác suất như bình thường, chỉ là chậm hơn",
         "Model không sinh được văn bản"
       ],
       "answer": 0,
       "explain": "Câu kém vẫn được đẩy lên, chỉ là ít hơn. Trừ baseline làm tín hiệu có cả dấu dương và âm."
     },
     {
+      "id": "2",
       "type": "choice",
       "q": "Baseline ảnh hưởng thế nào tới ước lượng gradient?",
       "options": [
@@ -30,6 +25,63 @@
       ],
       "answer": 0,
       "explain": "Baseline chỉ phụ thuộc state, không phụ thuộc action, nên kỳ vọng của gradient không đổi. Nó chỉ làm ước lượng bớt dao động."
+    },
+    {
+      "id": "3",
+      "type": "choice",
+      "q": "Ba câu trả lời có reward 2, 5, 8. Dùng trung bình làm baseline. Câu có reward 2 nhận tín hiệu (R − b) bằng bao nhiêu?",
+      "options": [
+        "−5",
+        "−3",
+        "2",
+        "3"
+      ],
+      "answer": 1,
+      "explain": "Baseline = (2 + 5 + 8) / 3 = 5, nên 2 − 5 = −3: câu này bị kéo xuống."
+    },
+    {
+      "id": "4",
+      "type": "choice",
+      "q": "Khi (R − b) dương, policy gradient làm gì?",
+      "options": [
+        "Tăng xác suất các token của câu đó",
+        "Giảm xác suất các token của câu đó",
+        "Tăng điểm của Reward Model",
+        "Xóa câu đó khỏi batch"
+      ],
+      "answer": 0,
+      "explain": "Câu tốt hơn kỳ vọng thì được khuyến khích lặp lại."
+    },
+    {
+      "id": "5",
+      "type": "choice",
+      "q": "Policy gradient giống SFT ở điểm nào?",
+      "options": [
+        "Đều cần câu trả lời mẫu do người viết cho từng prompt để làm nhãn",
+        "Đều dựa trên gradient của log-prob, nhưng policy gradient nhân thêm phần thưởng",
+        "Đều cần bốn model",
+        "Đều không cần sinh văn bản trong lúc train"
+      ],
+      "answer": 1,
+      "explain": "SFT coi mọi câu mẫu có trọng số 1. Policy gradient cho mỗi câu một trọng số là (R − b), có thể âm."
+    },
+    {
+      "id": "6",
+      "type": "essay",
+      "q": "Giải thích vì sao cần baseline, dùng ví dụ ba câu có reward 6, 7, 8.",
+      "sample": "Không có baseline, cả ba câu đều bị đẩy lên, câu 6 điểm cũng được khuyến khích. Trừ trung bình 7 thì tín hiệu là −1, 0, +1: câu kém bị kéo xuống, câu tốt được đẩy lên. Tín hiệu rõ hơn và ít dao động hơn."
+    },
+    {
+      "id": "7",
+      "type": "essay",
+      "q": "Vì sao baseline không được phụ thuộc vào action đã chọn?",
+      "sample": "Nếu baseline chỉ phụ thuộc state thì khi lấy kỳ vọng theo action, phần trừ đi triệt tiêu, nên hướng gradient trung bình không đổi mà chỉ bớt dao động. Nếu baseline phụ thuộc action thì phần trừ không còn triệt tiêu và ước lượng bị lệch (bias)."
+    },
+    {
+      "id": "8",
+      "type": "essay",
+      "q": "Dùng cùng một reward cho mọi token trong câu có vấn đề gì? CP4 giải quyết thế nào?",
+      "sample": "Token tốt và token xấu trong cùng một câu nhận tín hiệu như nhau, nên không biết token nào có công. CP4 dùng Value model để dự đoán kỳ vọng tại từng vị trí, từ đó tính advantage riêng cho từng token."
     }
   ]
 }

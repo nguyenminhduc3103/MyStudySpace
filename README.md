@@ -45,17 +45,19 @@ Rồi mở <http://localhost:8000>. Mở thẳng file `index.html` sẽ không c
    :::widget gae
    :::
    ```
-3. Viết `content/day-06/agent-loop.quiz.json`:
+3. Viết `content/day-06/agent-loop.quiz.json`. **Mỗi bài có đúng 8 câu: 5 trắc nghiệm trước, 3 tự luận sau.**
    ```json
    {
      "questions": [
-       { "type": "choice", "q": "Câu hỏi?", "options": ["A", "B"], "answer": 1, "explain": "Vì sao." },
-       { "type": "number", "q": "2 + 0,5 = ?", "answer": 2.5, "tolerance": 0.01, "explain": "Cách tính." },
-       { "type": "essay", "q": "Giải thích...", "sample": "Đáp án mẫu." }
+       { "id": "0", "type": "choice", "q": "Câu hỏi?", "options": ["A", "B", "C", "D"], "answer": 1, "explain": "Vì sao." },
+       { "id": "5", "type": "essay", "q": "Giải thích...", "sample": "Đáp án mẫu." }
      ]
    }
    ```
-   `answer` của câu trắc nghiệm là vị trí trong `options`, tính từ 0. Trang tự xáo thứ tự khi hiện.
+   - `answer` là vị trí trong `options`, tính từ 0. Trang tự xáo thứ tự khi hiện.
+   - Nên có 1 đến 2 câu trắc nghiệm tính số, đáp án sai lấy từ lỗi hay gặp.
+   - Tự luận hỏi "vì sao", "so sánh" hoặc một tình huống thật. Đáp án mẫu 2 đến 5 câu.
+   - `id` gắn câu hỏi với câu trả lời đã lưu. Sửa chính tả thì giữ `id`. Đổi nội dung câu hỏi, đổi hoặc xếp lại `options` thì dùng `id` mới, chưa từng dùng trong bài.
 4. Kiểm tra: `node scripts/check-content.mjs`
 
 Đạt từ 70% điểm quiz thì bài tự được đánh dấu đã học. Câu sai được gom vào mục Ôn câu sai.
