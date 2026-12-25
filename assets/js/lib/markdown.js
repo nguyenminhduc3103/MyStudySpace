@@ -36,7 +36,7 @@ const block = (src) => withMath(src, (t) => marked.parse(t));
 
 const BOX = {
   key: (_, body) => `<div class="key">${block(body)}</div>`,
-  example: (_, body) => `<div class="example"><h4>Ví dụ số</h4>${block(body)}</div>`,
+  example: (arg, body) => `<div class="example"><h4>${esc(arg || 'Ví dụ số')}</h4>${block(body)}</div>`,
   deep: (arg, body) => `<details class="deep"><summary>${esc(arg)}</summary><div>${block(body)}</div></details>`,
   widget: (arg) => `<figure class="widget" data-widget="${esc(arg)}"></figure>`,
 };

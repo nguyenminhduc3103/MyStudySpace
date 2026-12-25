@@ -1,29 +1,56 @@
 :::key
-Reward có thể viết bằng **chính policy**, nên không cần Reward Model riêng. RLHF trở thành một bài toán supervised trên các cặp so sánh.
+Đã có dữ liệu "câu A hay hơn câu B" thì dạy **thẳng** policy từ đó, bỏ qua Reward Model và cả vòng RL.
 :::
 
-## Loss
+## Đi đường tắt
 
-$$\mathcal{L}_{\text{DPO}}=-\log\sigma\Big(\beta\,\big[\Delta_w-\Delta_l\big]\Big)$$
+RLHF kiểu PPO đi đường vòng: dùng cặp so sánh để train trọng tài, rồi cho policy viết bài, trọng tài chấm, policy sửa. DPO hỏi: sao không cho policy xem luôn cặp so sánh?
 
-$$\Delta=\log\frac{\pi_\theta(y\mid x)}{\pi_{\text{ref}}(y\mid x)}$$
+:::example Ví dụ đời thường
+Muốn học viết email tốt. Cách một: thuê giám khảo, viết hàng trăm email, chờ chấm từng cái. Cách hai: xem một xấp ví dụ gồm hai email cho cùng tình huống, một cái được khen, một cái bị chê, rồi tập viết giống cái được khen và tránh cái bị chê. DPO là cách hai.
+:::
 
-$\Delta_w$ là mức policy thích câu chosen hơn so với model gốc, $\Delta_l$ là của câu rejected. Loss giảm khi khoảng cách giữa hai số này tăng.
+Mỗi mẫu dữ liệu có ba phần: **prompt**, câu **chosen** và câu **rejected**.
+
+## Nó học thế nào?
+
+DPO nhìn policy đã **thay đổi so với model gốc** ra sao trên hai câu:
+
+- Câu chosen: giờ policy có dễ viết ra nó hơn model gốc không?
+- Câu rejected: giờ policy có khó viết ra nó hơn không?
+
+Mục tiêu là nới rộng **khoảng cách** giữa hai thay đổi đó. Lúc mới bắt đầu, policy chính là model gốc nên khoảng cách bằng 0 và loss khoảng 0,69, y như Reward Model đang đoán mò.
 
 :::example
-Chosen: $-12-(-13)=+1$. Rejected: $-15-(-14{,}5)=-0{,}5$. Hiệu là $1{,}5$, nhân $\beta=0{,}1$ được $0{,}15$, nên loss $=-\ln\sigma(0{,}15)=0{,}621$.
-:::
+Log-xác suất là số âm, càng gần 0 thì câu càng dễ xuất hiện.
 
-## Chỉnh thử
+Câu chosen từ −13 lên −12: tăng 1. Câu rejected từ −14,5 xuống −15: giảm 0,5. Khoảng cách là 1 − (−0,5) = **1,5**. Nhân với β = 0,1 được 0,15, và loss là 0,621, đã thấp hơn 0,69 lúc đầu.
+:::
 
 :::widget dpo
 :::
 
-## Khi nào dùng
+## Vì sao bỏ được trọng tài?
 
-**Hợp:** chỉnh phong cách, độ an toàn, khi có sẵn cặp so sánh và ít GPU. Chỉ cần policy và reference; nếu dùng LoRA, reference chính là model khi tắt adapter.
+Có một nhận xét rất đẹp phía sau. Nếu policy được train tới mức tốt nhất theo một trọng tài, thì câu nào trọng tài thích sẽ được policy nói nhiều hơn so với model gốc, câu nào bị ghét sẽ nói ít đi. Nói cách khác, **nhìn thay đổi của policy là đoán ngược ra được điểm của trọng tài**.
 
-**Không hợp:** bài toán đúng/sai cần thử nhiều lời giải, vì DPO chỉ học từ cặp có sẵn, không khám phá câu mới.
+Vậy bản thân policy đã chứa sẵn trọng tài bên trong, không cần train riêng một model nữa. Có một phần rất khó tính trong phép đoán ngược này, nhưng khi so hai câu của cùng một prompt thì nó giống nhau ở cả hai và tự triệt tiêu.
+
+## Một điểm cần để ý
+
+DPO chỉ quan tâm khoảng cách. Nên có lúc loss vẫn giảm trong khi **cả hai câu đều khó xuất hiện hơn**, chỉ là câu rejected giảm nhanh hơn. Vì vậy đừng chỉ nhìn loss, hãy đọc thử output.
+
+## Khi nào dùng?
+
+**Hợp** khi muốn chỉnh giọng văn, độ ngắn gọn, độ an toàn, đã có sẵn cặp so sánh và ít GPU. Chỉ cần policy và reference. Nếu dùng LoRA thì còn nhẹ hơn: phần train nằm trong một adapter nhỏ, **tắt adapter đi là có lại model gốc** để làm reference.
+
+**Không hợp** với toán hay code, nơi cần thử nhiều lời giải. DPO chỉ học từ các cặp có sẵn, giống học từ sách bài giải chứ không tự làm bài mới. Việc đó dành cho GRPO.
+
+:::deep Công thức, nếu bạn muốn xem
+$$\mathcal{L}_{\text{DPO}}=-\log\sigma\Big(\beta\,\big[\Delta_w-\Delta_l\big]\Big),\qquad \Delta=\log\frac{\pi_\theta(y\mid x)}{\pi_{\text{ref}}(y\mid x)}$$
+
+$\Delta_w$ là thay đổi trên câu chosen, $\Delta_l$ là thay đổi trên câu rejected. Dạng này giống hệt loss của Reward Model, chỉ thay điểm số bằng $\beta\Delta$.
+:::
 
 :::deep Vì sao bỏ được Reward Model
 Mục tiêu “reward trừ β·KL” có nghiệm tối ưu dạng đóng:

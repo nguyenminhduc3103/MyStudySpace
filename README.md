@@ -38,6 +38,10 @@ Rồi mở <http://localhost:8000>. Mở thẳng file `index.html` sẽ không c
    Ví dụ có con số cụ thể.
    :::
 
+   :::example Ví dụ đời thường
+   Ghi tiêu đề riêng thì khối này dùng cho ví dụ không có số.
+   :::
+
    :::deep Tiêu đề phần đào sâu
    Nội dung ẩn, bấm mới mở. Hợp với code và chứng minh.
    :::
@@ -45,6 +49,11 @@ Rồi mở <http://localhost:8000>. Mở thẳng file `index.html` sẽ không c
    :::widget gae
    :::
    ```
+   Cách viết phần kiến thức, khoảng 500 đến 800 từ:
+   - Đi từ **vấn đề** (vì sao cần cái này) tới **cách làm**, rồi **giới hạn** và khi nào dùng.
+   - Mỗi bài có ít nhất một ví dụ đời thường, và một ví dụ số nếu bài có tính toán.
+   - Ít toán. Phép tính cần nhớ thì viết bằng chữ, ví dụ "điểm cuối = reward − β × KL". Công thức ký hiệu và code để trong `:::deep`.
+   - Giải thích thuật ngữ ngay lần đầu dùng. Mọi câu trong quiz phải trả lời được từ phần kiến thức.
 3. Viết `content/day-06/agent-loop.quiz.json`. **Mỗi bài có đúng 8 câu: 5 trắc nghiệm trước, 3 tự luận sau.**
    ```json
    {

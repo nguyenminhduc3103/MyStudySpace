@@ -2,21 +2,48 @@
 Sinh câu trả lời là một ván chơi: mỗi token là một **nước đi**, hết câu mới biết **điểm**.
 :::
 
-## Bảng dịch RL sang LLM
+## RL là gì, nói đơn giản?
 
-| Trong RL | Trong LLM |
-|---|---|
-| State $s_t$ | Prompt cộng các token đã sinh |
-| Action $a_t$ | Token tiếp theo, chọn trong cả từ vựng |
-| Policy $\pi_\theta$ | Chính là LLM (softmax trên từ vựng) |
-| Episode | Một lần sinh trọn câu trả lời |
-| Reward | Điểm Reward Model ở token cuối, cộng KL penalty ở mọi token |
+Reinforcement learning là học bằng cách **thử rồi nhận điểm**. Không ai đưa đáp án mẫu. Bạn làm, được khen hoặc bị chê, rồi lần sau điều chỉnh.
 
-## Bốn model trong PPO-RLHF
+:::example Ví dụ đời thường
+Dạy chó ngồi. Bạn không cầm chân nó đặt vào đúng tư thế từng chút một. Bạn đợi nó tự làm, ngồi thì cho bánh, không ngồi thì thôi. Sau nhiều lần, nó ngồi thường xuyên hơn vì việc đó hay được bánh.
+:::
+
+SFT thì khác: giống tập viết theo mẫu, từng nét đều có sẵn để tô lại.
+
+## Dịch từ RL sang LLM
+
+Lấy câu hỏi "Trời hôm nay thế nào?" và model đang viết dở "Hôm nay trời". Lúc này:
+
+| Trong RL | Trong LLM | Ở ví dụ trên |
+|---|---|---|
+| State (tình huống) | Câu hỏi cộng các token đã viết | "Trời hôm nay thế nào? Hôm nay trời" |
+| Action (nước đi) | Token tiếp theo | "nắng", "mưa", "đẹp"... |
+| Policy (cách chơi) | Chính là LLM | Xác suất cho từng từ có thể viết tiếp |
+| Episode (một ván) | Một lần viết trọn câu trả lời | Từ đầu tới khi dừng |
+| Reward (điểm) | Điểm của Reward Model | Có sau khi viết xong |
+
+"Train policy" nghe lạ, nhưng nghĩa chỉ là chỉnh LLM để nó hay chọn những token dẫn tới câu trả lời điểm cao.
+
+## Cái khó: điểm đến rất muộn
+
+Model viết 200 token rồi mới nhận **một** con số cho cả câu. Giống đá xong cả trận mới biết thắng thua: cú chuyền nào có công, pha nào có lỗi? Câu hỏi này theo ta tới tận CP4.
+
+Riêng KL penalty, khoản phạt vì nói khác model gốc, thì có ở mọi token. CP3 sẽ nói kỹ.
+
+## Bốn model, bốn vai
+
+- **Policy:** người chơi. Đây là model ta muốn giỏi lên, nên nó được train.
+- **Reward Model:** trọng tài chấm điểm. Phải **đóng băng**, vì thước đo mà thay đổi giữa chừng thì điểm hôm nay không so được với hôm qua.
+- **Reference:** bản chụp của model lúc chưa chơi, dùng để biết policy đã đi xa bao nhiêu. Cũng **đóng băng**.
+- **Value model:** bình luận viên, đoán giữa trận xem kết quả sẽ thế nào. Nó được train, vì người chơi đang thay đổi thì dự đoán cũng phải cập nhật theo.
 
 :::widget four-models
 :::
 
-## Vì sao không SFT tiếp?
+## Vì sao không SFT tiếp cho xong?
 
-Reward Model chấm **cả câu**, không chỉ ra token nào đúng để làm nhãn. Ngoài ra RL học từ câu trả lời **do chính model sinh ra** (on-policy), nên sửa được lỗi của chính nó.
+Muốn SFT thì phải biết token đúng ở từng vị trí. Reward Model chỉ nói "cả câu được 6 điểm", không chỉ ra phải sửa chữ nào, nên không có gì để làm nhãn.
+
+RL còn có một điểm lợi: model học từ câu **do chính nó viết ra**, gọi là **on-policy**. Lỗi nó hay mắc sẽ xuất hiện trong bài và bị trừ điểm. SFT chỉ cho xem bài của người khác, nên lỗi riêng của nó có thể không bao giờ được nhắc tới.

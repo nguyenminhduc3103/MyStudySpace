@@ -155,73 +155,73 @@
         {
           "slug": "sft",
           "title": "SFT: học bằng câu trả lời mẫu",
-          "minutes": 8,
+          "minutes": 11,
           "summary": "Dạy base model trả lời thay vì viết tiếp văn bản."
         },
         {
           "slug": "reward-model",
           "title": "Reward Model: biến sở thích thành con số",
-          "minutes": 8,
+          "minutes": 11,
           "summary": "Từ “A hay hơn B” ra một hàm chấm điểm tự động."
         },
         {
           "slug": "cp1-rl",
           "title": "CP1 · LLM như một bài toán RL",
-          "minutes": 6,
+          "minutes": 9,
           "summary": "State, action, reward là gì khi agent là một LLM."
         },
         {
           "slug": "cp2-policy-gradient",
           "title": "CP2 · Policy gradient và baseline",
-          "minutes": 8,
+          "minutes": 11,
           "summary": "Đẩy xác suất câu được thưởng, kéo câu bị phạt."
         },
         {
           "slug": "cp3-kl",
           "title": "CP3 · Reward trừ KL penalty",
-          "minutes": 8,
+          "minutes": 11,
           "summary": "Mỏ neo giữ model không chạy theo lỗ hổng của Reward Model."
         },
         {
           "slug": "cp4-gae",
           "title": "CP4 · Advantage, Value model, GAE",
-          "minutes": 12,
+          "minutes": 15,
           "summary": "Token nào thực sự có công trong một câu được điểm cao?"
         },
         {
           "slug": "cp5-clip",
           "title": "CP5 · PPO clipped objective",
-          "minutes": 10,
+          "minutes": 13,
           "summary": "Cập nhật nhiều lần trên cùng dữ liệu mà không sụp."
         },
         {
           "slug": "cp6-ppo-limits",
           "title": "CP6 · Hạn chế của PPO",
-          "minutes": 6,
+          "minutes": 9,
           "summary": "Bốn model trong VRAM và lối rẽ sang DPO."
         },
         {
           "slug": "dpo",
           "title": "DPO: học thẳng từ cặp so sánh",
-          "minutes": 10,
+          "minutes": 13,
           "summary": "Bỏ Reward Model, biến RLHF thành bài toán supervised."
         },
         {
           "slug": "grpo",
           "title": "GRPO: PPO không cần Value model",
-          "minutes": 8,
+          "minutes": 11,
           "summary": "Lấy điểm trung bình của cả nhóm làm mốc."
         },
         {
           "slug": "r1",
           "title": "Reasoning model và DeepSeek-R1",
-          "minutes": 7,
+          "minutes": 10,
           "summary": "RL với reward theo luật dạy model nghĩ lâu hơn."
         },
         {
           "slug": "compare",
           "title": "Tổng kết: chọn phương pháp nào?",
-          "minutes": 6,
+          "minutes": 9,
           "summary": "SFT, PPO, DPO, GRPO đặt cạnh nhau."
         }
       ]
